@@ -1,6 +1,6 @@
 # Handoff — PROMETHEUS
 
-> Documento di passaggio consegne. Aggiornato al **31/07/2026 (sera)**, dopo: rebranding PROMETHEUS, integrazione OmniRoute, lettura PDF/Office via markitdown e inizializzazione del repository git. Sostituisce l'handoff del 30/07 (era "NVIDIA CODE Community"; copia nel backup pre-rebrand).
+> Documento di passaggio consegne. Aggiornato al **31/07/2026 (notte)**, dopo: rebranding PROMETHEUS, integrazione OmniRoute, markitdown, licenza MIT, contesto+skills+/audit e import delle skills ufficiali Anthropic. Sostituisce l'handoff del 30/07 (era "NVIDIA CODE Community"; copia nel backup pre-rebrand).
 
 ## Obiettivo
 
@@ -8,7 +8,7 @@
 
 ## Stato git (31/07 sera)
 
-- Repository **inizializzato su `main`**, commit iniziale **`ab0a148`** (32 file, 11.561 righe) — include rebrand, OmniRoute e markitdown. **Nessun remote configurato: il push NON è stato fatto**, per scelta esplicita dell'utente.
+- Repository **inizializzato su `main`**, 7 commit da `ab0a148` (iniziale: rebrand + OmniRoute + markitdown) a `d991a66` (CLAUDE.md aggiornato); in mezzo: licenza MIT (`689a612`), contesto+skills+/audit (`8cc5070`), import skills Anthropic (`ef6f6fc`). **Nessun remote configurato: il push NON è stato fatto**, per scelta esplicita dell'utente.
 - `.gitignore` blinda i segreti: `nvapi*`, tutte e tre le config (`prometheus`/`nvidiacode`/`wundercode.config.json`), `sessions/`, `node_modules/`, `dist/` — unica eccezione re-inclusa: `dist/installer/Site/index.html` (sorgente della landing, vive solo lì). Contenuti staged scansionati con pattern da chiave reale: puliti.
 - `.gitattributes`: LF nel repo (`* text=auto`), `.bat` in CRLF, ico/png/exe binari.
 - **Licenza MIT** (commit `689a612`, © 2026 Wunder Software): file `LICENSE`, campo `license` in package.json, sezione nel README. Il progetto è dichiaratamente open source: quando l'utente deciderà di pubblicare, `gh repo create PROMETHEUS --public --source . --push` (o `--private` se preferisce partire riservato).
@@ -26,6 +26,7 @@
 9. **Backup pre-rebrand**: `C:\Wundev\PROMETHEUS_BACKUP_PRE_REBRAND\` (sorgenti senza node_modules/dist). La vecchia release 1.0.0 in `dist/` è stata lasciata come rete di sicurezza.
 
 10. **Contesto, Skills, /audit e regola ponytail** (sviluppo post-rebrand, stessa giornata): nuovo `src/context.js` — il system prompt dell'agente carica automaticamente il file di contesto del workspace (`PROMETHEUS.md` → legacy → `CLAUDE.md`, tetto 8k) e il catalogo delle skills (cartelle con `SKILL.md`, formato compatibile anthropics/skills, cercate in `DATA_ROOT/skills` poi `APP_ROOT/skills`, l'utente vince sui nomi). Skills di serie: `report-excel`, `landing-page` (+ `skills/README.md`). Nuovo comando `/audit` (revisione sicurezza in sola lettura, report per gravità — ispirato a claude-code-security-review) nel menu slash con i18n ×6. Regola "minimo codice necessario" (da ponytail, MIT) nel system prompt. 11 test nuovi in `test/context.test.js` (suite a 53). Ruoli Factory e Home NON ricevono gli extras (hanno il loro promptText) — estensione futura possibile.
+11. **Skills ufficiali Anthropic** (`ef6f6fc`): committate le 10 riusabili sotto **Apache-2.0** (algorithmic-art, canvas-design con 5,6 MB di font, claude-api col frontmatter appiattito, frontend-design, internal-comms, mcp-builder, skill-creator, slack-gif-creator, theme-factory, webapp-testing), ognuna con la sua `LICENSE.txt` + `skills/THIRD_PARTY_NOTICES.md`. Le **document skills** (`docx`/`pdf`/`pptx`/`xlsx`/`doc-coauthoring`) hanno licenza proprietaria Anthropic che VIETA la ridistribuzione: git-ignorate, si scaricano con `npm run skills:anthropic` (`build/scarica-skills-anthropic.js`) — già eseguito su questa macchina, quindi in locale ci sono tutte e 19. `brand-guidelines` e `web-artifacts-builder` (Apache ma specifiche di claude.ai) tenute fuori dal repo, scaricabili con lo stesso script. Il blocco contesto+skills nel prompt pesa ora ~3,6k token a richiesta: se serve snellire, troncare le description nel catalogo di `context.js`.
 
 ## File toccati
 
@@ -33,18 +34,20 @@ Tutto il repo (v. commit `ab0a148`): `main.js`, `preload.js`, `package.json`, `A
 
 ## Stato attuale
 
-- ✅ Tutto verde: 42 test, working tree pulito sul commit `ab0a148`, server 4859 verificato, landing 4870 verificata.
+- ✅ Tutto verde: 53 test, working tree pulito su `d991a66`, server 4859 verificato (menu `/audit` compreso), landing 4870 verificata.
+- ⏳ Una sessione parallela sta aggiungendo la **memoria persistente per workspace** (stile claude-mem, versione nativa: distillazione in PROMETHEUS-MEMORY.md al persist/compact + caricamento via context.js + opzione in ⚙): quando finisce, verificare che non confligga con questi commit e committare il suo lavoro.
 - ⚠ L'exe packaged NON è stato smoke-testato con doppio clic (solo il server dev): al primo avvio verificare `/api/health` → `{"ok":true,"app":"PROMETHEUS"}` e la migrazione config accanto all'exe.
 - ⚠ OmniRoute non è installato sulla macchina (rilevamento testato solo nel caso negativo). Caso positivo: `npm i -g omniroute`, `omniroute`, poi ⚙ → 🔥 OmniRoute locale → Salva.
 - ⚠ markitdown non è installato (i test coprono il fallback "assente"): per usarlo davvero, `pip install markitdown[all]`, poi provare un PDF vero con `read_file`.
 
 ## Prossimi passi suggeriti
 
-1. Push su GitHub quando l'utente lo chiede (`gh repo create PROMETHEUS --public --source . --push`) — licenza MIT già a posto.
-2. Ricompilare exe + installer con markitdown incluso e riallineare la landing (SHA-256 + dimensione + copia exe in `Site/`).
-3. Smoke test del packaged exe e dell'installer su macchina pulita (SmartScreen, banner chiavi, migrazione config).
-4. Test end-to-end con OmniRoute acceso e con markitdown installato.
-5. Tauri: rivalutare solo se dimensione/RAM diventano una lamentela reale degli utenti.
+1. Chiudere e committare la sessione **memoria persistente** (v. Stato attuale).
+2. Push su GitHub quando l'utente lo chiede (`gh repo create PROMETHEUS --public --source . --push`) — licenza MIT già a posto.
+3. Ricompilare exe + installer (ora indietro di: markitdown, contesto+skills+/audit, 10 skills Apache) e riallineare la landing (SHA-256 + dimensione + copia exe in `Site/`).
+4. Smoke test del packaged exe e dell'installer su macchina pulita (SmartScreen, banner chiavi, migrazione config).
+5. Test end-to-end con OmniRoute acceso, markitdown installato e una skill vera (es. chiedere un .docx → deve leggere skills/docx/SKILL.md).
+6. Tauri: rivalutare solo se dimensione/RAM diventano una lamentela reale degli utenti.
 
 ## Note e vincoli
 
