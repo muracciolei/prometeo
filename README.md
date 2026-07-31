@@ -1,7 +1,6 @@
 # 🔥 PROMETEO
 
-**PROMETEO** (nome tecnico interno: PROMETHEUS — ex NVIDIA CODE Community, ex
-WunderCode) è il tuo Claude Code personale: un'app desktop (Electron) con un
+**PROMETEO** (nome tecnico interno: PROMETHEUS è il tuo Claude Code personale: un'app desktop (Electron) con un
 agente di coding alimentato da una catena di modelli AI con **fallback
 automatico** — se un modello non risponde si riprova con la seconda chiave API
 e poi si passa al successivo. Di default usa i modelli **NVIDIA NIM** gratuiti;
