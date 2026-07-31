@@ -38,10 +38,10 @@
     });
   }
 
-  // Logo PROMETHEUS: fiamma composta da tredici triangolini (12 nel corpo + la
-  // scintilla in alto a destra), gradiente rosso→arancio→ambra con il cuore
-  // caldo alla base. Markup statico locale (nessun input esterno): sicuro da
-  // inserire con innerHTML.
+  // Logo PROMETHEUS: piramide piena di diciassette triangolini (16 nel corpo +
+  // la scintilla in alto a destra), gradiente rosso→arancio→ambra con il cuore
+  // caldo al centro della base. Markup statico locale (nessun input esterno):
+  // sicuro da inserire con innerHTML.
   const LOGO_SVG = '<svg viewBox="0 0 100 87" aria-hidden="true"><g stroke="#0a0a0a" stroke-width="1" stroke-linejoin="round">'
     + '<polygon points="50,0 37.5,21.65 62.5,21.65" fill="#e8420e"/>'
     + '<polygon points="66,3 78,3 72,13" fill="#ff8a3d"/>'
@@ -56,6 +56,10 @@
     + '<polygon points="37.5,64.95 25,86.6 50,86.6" fill="#ff9333"/>'
     + '<polygon points="37.5,64.95 62.5,64.95 50,86.6" fill="#ffd166"/>'
     + '<polygon points="62.5,64.95 50,86.6 75,86.6" fill="#ff7a26"/>'
+    + '<polygon points="12.5,64.95 0,86.6 25,86.6" fill="#c62d12"/>'
+    + '<polygon points="12.5,64.95 37.5,64.95 25,86.6" fill="#e8420e"/>'
+    + '<polygon points="62.5,64.95 87.5,64.95 75,86.6" fill="#f04f12"/>'
+    + '<polygon points="87.5,64.95 75,86.6 100,86.6" fill="#d1330f"/>'
     + '</g></svg>';
 
   const state = {

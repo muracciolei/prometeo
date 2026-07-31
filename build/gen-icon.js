@@ -1,6 +1,6 @@
-// Genera build/icon.ico di PROMETHEUS: fiamma a 13 triangoli (stessa geometria
-// di LOGO_SVG in ui/app.js), rasterizzata in puro Node (zlib) e impacchettata
-// come ICO con PNG incorporati (16/24/32/48/64/128/256).
+// Genera build/icon.ico di PROMETHEUS: piramide piena a 17 triangoli (stessa
+// geometria di LOGO_SVG in ui/app.js), rasterizzata in puro Node (zlib) e
+// impacchettata come ICO con PNG incorporati (16/24/32/48/64/128/256).
 // Uso: node build/gen-icon.js   (nessuna dipendenza npm)
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +19,11 @@ const TRIS = [
   [[75, 43.3], [62.5, 64.95], [87.5, 64.95], 'e8420e'],
   [[37.5, 64.95], [25, 86.6], [50, 86.6], 'ff9333'],
   [[37.5, 64.95], [62.5, 64.95], [50, 86.6], 'ffd166'],
-  [[62.5, 64.95], [50, 86.6], [75, 86.6], 'ff7a26']
+  [[62.5, 64.95], [50, 86.6], [75, 86.6], 'ff7a26'],
+  [[12.5, 64.95], [0, 86.6], [25, 86.6], 'c62d12'],
+  [[12.5, 64.95], [37.5, 64.95], [25, 86.6], 'e8420e'],
+  [[62.5, 64.95], [87.5, 64.95], [75, 86.6], 'f04f12'],
+  [[87.5, 64.95], [75, 86.6], [100, 86.6], 'd1330f']
 ].map(([a, b, c, hex]) => ({
   a, b, c,
   r: parseInt(hex.slice(0, 2), 16),
