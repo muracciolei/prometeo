@@ -1,14 +1,14 @@
 {
   "name": "prometheus",
-  "version": "2.0.0",
-  "description": "PROMETHEUS — agente di coding desktop stile Claude Code, multi-modello con fallback automatico (NVIDIA NIM di default, gateway OmniRoute opzionale)",
+  "version": "2.1.0",
+  "description": "PROMETEO — agente di coding desktop stile Claude Code, multi-modello con fallback automatico (NVIDIA NIM di default; OmniRoute, Ollama e llama.cpp in locale)",
   "author": "Wunder Software",
   "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "server": "node src/server.js",
-    "build": "electron-packager . \"PROMETHEUS\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --ignore=\"^/dist$\" --ignore=\"^/sessions$\" --ignore=\"^/test$\" --ignore=\"^/nvapi2?$\" --ignore=\"^/nvapi2?\\.txt$\" --ignore=\"^/(wundercode|nvidiacode|prometheus)\\.config\\.json$\" --ignore=\"^/\\.claude$\" --ignore=\"^/Avvia .*\\.bat$\" --ignore=\"^/build$\"",
+    "build": "electron-packager . \"PROMETHEUS\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --ignore=\"^/dist$\" --ignore=\"^/sessions$\" --ignore=\"^/test$\" --ignore=\"^/nvapi2?$\" --ignore=\"^/nvapi2?\\.txt$\" --ignore=\"^/(wundercode|nvidiacode|prometheus)\\.config\\.json$\" --ignore=\"^/\\.claude$\" --ignore=\"^/Avvia .*\\.bat$\" --ignore=\"^/build$\" --ignore=\"^/skills/(docx|pdf|pptx|xlsx|doc-coauthoring|brand-guidelines|web-artifacts-builder)($|/)\"",
     "installer": "electron-builder --win --x64",
     "skills:anthropic": "node build/scarica-skills-anthropic.js",
     "test": "node --test"
@@ -39,7 +39,14 @@
       "!HANDOFF.md",
       "!WUNDERCODE.md",
       "!NVIDIACODE.md",
-      "!PROMETHEUS.md"
+      "!PROMETHEUS.md",
+      "!skills/docx/**",
+      "!skills/pdf/**",
+      "!skills/pptx/**",
+      "!skills/xlsx/**",
+      "!skills/doc-coauthoring/**",
+      "!skills/brand-guidelines/**",
+      "!skills/web-artifacts-builder/**"
     ],
     "win": {
       "target": [
