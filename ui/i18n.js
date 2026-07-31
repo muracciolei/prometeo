@@ -64,11 +64,19 @@
       handoffChip: p => `📦 Handoff saved: ${p}`, unknownCmd: c => `Unknown command: /${c}`,
       ctxTitle: max => `Context window (estimate) — auto-compact at 90% of ${max}`,
       sEndpoint: 'AI endpoint', sEndpointPh: 'https://…/v1 (OpenAI-compatible)',
-      sEndpointHelp: 'OpenAI-compatible base URL. Default: NVIDIA NIM. With OmniRoute running locally (localhost:20128) one endpoint gives you 290+ providers with automatic routing.',
+      sEndpointHelp: 'OpenAI-compatible base URL. Default: NVIDIA NIM. The presets detect local backends: OmniRoute (290+ providers with automatic routing), Ollama and llama.cpp.',
       sPresetOmni: '🔥 Local OmniRoute', sPresetNim: 'NVIDIA NIM (default)',
       omniChecking: 'Looking for OmniRoute on localhost:20128…',
       omniFound: n => `✓ OmniRoute detected (${n} models available) — endpoint and "auto" model set, press Save`,
-      omniNotFound: '✗ OmniRoute not detected: install it with "npm i -g omniroute", start it with "omniroute", then try again'
+      omniNotFound: '✗ OmniRoute not detected: install it with "npm i -g omniroute", start it with "omniroute", then try again',
+      sPresetOllama: '🦙 Local Ollama', sPresetLlamaCpp: '⚡ Local llama.cpp',
+      ollamaChecking: 'Looking for Ollama on localhost:11434…',
+      ollamaFound: n => `✓ Ollama detected (${n === 1 ? '1 chat model' : n + ' chat models'} in the chain) — endpoint and models set, press Save`,
+      ollamaNoModels: '✗ Ollama is running but has no chat models: download one with "ollama pull llama3.1" and try again',
+      ollamaNotFound: '✗ Ollama not detected: install it from ollama.com, start it, then try again',
+      llcppChecking: 'Looking for llama.cpp on localhost:8080…',
+      llcppFound: m => `✓ llama.cpp detected (model ${m}) — endpoint set, press Save`,
+      llcppNotFound: '✗ llama.cpp not detected: start llama-server with a model (port 8080), then try again'
     },
     it: {
       newChat: '+ Nuova chat', settingsBtn: 'Impostazioni', change: 'cambia',
@@ -132,11 +140,19 @@
       handoffChip: p => `📦 Handoff salvato: ${p}`, unknownCmd: c => `Comando sconosciuto: /${c}`,
       ctxTitle: max => `Finestra di contesto (stima) — auto-compact al 90% di ${max}`,
       sEndpoint: 'Endpoint AI', sEndpointPh: 'https://…/v1 (OpenAI-compatibile)',
-      sEndpointHelp: 'URL base OpenAI-compatibile. Default: NVIDIA NIM. Con OmniRoute avviato in locale (localhost:20128) un solo endpoint dà accesso a 290+ provider con routing automatico.',
+      sEndpointHelp: 'URL base OpenAI-compatibile. Default: NVIDIA NIM. I preset rilevano i backend locali: OmniRoute (290+ provider con routing automatico), Ollama e llama.cpp.',
       sPresetOmni: '🔥 OmniRoute locale', sPresetNim: 'NVIDIA NIM (default)',
       omniChecking: 'Cerco OmniRoute su localhost:20128…',
       omniFound: n => `✓ OmniRoute rilevato (${n} modelli disponibili) — endpoint e modello "auto" impostati, premi Salva`,
-      omniNotFound: '✗ OmniRoute non rilevato: installalo con "npm i -g omniroute", avvialo con "omniroute" e riprova'
+      omniNotFound: '✗ OmniRoute non rilevato: installalo con "npm i -g omniroute", avvialo con "omniroute" e riprova',
+      sPresetOllama: '🦙 Ollama locale', sPresetLlamaCpp: '⚡ llama.cpp locale',
+      ollamaChecking: 'Cerco Ollama su localhost:11434…',
+      ollamaFound: n => `✓ Ollama rilevato (${n === 1 ? '1 modello chat' : n + ' modelli chat'} in catena) — endpoint e modelli impostati, premi Salva`,
+      ollamaNoModels: '✗ Ollama è attivo ma senza modelli chat: scaricane uno con "ollama pull llama3.1" e riprova',
+      ollamaNotFound: '✗ Ollama non rilevato: installalo da ollama.com, avvialo e riprova',
+      llcppChecking: 'Cerco llama.cpp su localhost:8080…',
+      llcppFound: m => `✓ llama.cpp rilevato (modello ${m}) — endpoint impostato, premi Salva`,
+      llcppNotFound: '✗ llama.cpp non rilevato: avvia llama-server con un modello (porta 8080) e riprova'
     },
     es: {
       newChat: '+ Nuevo chat', settingsBtn: 'Ajustes', change: 'cambiar',
@@ -200,11 +216,19 @@
       handoffChip: p => `📦 Handoff guardado: ${p}`, unknownCmd: c => `Comando desconocido: /${c}`,
       ctxTitle: max => `Ventana de contexto (estimación) — auto-compactación al 90% de ${max}`,
       sEndpoint: 'Endpoint de IA', sEndpointPh: 'https://…/v1 (compatible con OpenAI)',
-      sEndpointHelp: 'URL base compatible con OpenAI. Por defecto: NVIDIA NIM. Con OmniRoute en local (localhost:20128) un solo endpoint da acceso a 290+ proveedores con enrutamiento automático.',
+      sEndpointHelp: 'URL base compatible con OpenAI. Por defecto: NVIDIA NIM. Los preajustes detectan los backends locales: OmniRoute (290+ proveedores con enrutamiento automático), Ollama y llama.cpp.',
       sPresetOmni: '🔥 OmniRoute local', sPresetNim: 'NVIDIA NIM (por defecto)',
       omniChecking: 'Buscando OmniRoute en localhost:20128…',
       omniFound: n => `✓ OmniRoute detectado (${n} modelos disponibles) — endpoint y modelo "auto" configurados, pulsa Guardar`,
-      omniNotFound: '✗ OmniRoute no detectado: instálalo con "npm i -g omniroute", ejecútalo con "omniroute" y vuelve a intentarlo'
+      omniNotFound: '✗ OmniRoute no detectado: instálalo con "npm i -g omniroute", ejecútalo con "omniroute" y vuelve a intentarlo',
+      sPresetOllama: '🦙 Ollama local', sPresetLlamaCpp: '⚡ llama.cpp local',
+      ollamaChecking: 'Buscando Ollama en localhost:11434…',
+      ollamaFound: n => `✓ Ollama detectado (${n === 1 ? '1 modelo de chat' : n + ' modelos de chat'} en cadena) — endpoint y modelos configurados, pulsa Guardar`,
+      ollamaNoModels: '✗ Ollama está activo pero sin modelos de chat: descarga uno con "ollama pull llama3.1" y vuelve a intentarlo',
+      ollamaNotFound: '✗ Ollama no detectado: instálalo desde ollama.com, ejecútalo y vuelve a intentarlo',
+      llcppChecking: 'Buscando llama.cpp en localhost:8080…',
+      llcppFound: m => `✓ llama.cpp detectado (modelo ${m}) — endpoint configurado, pulsa Guardar`,
+      llcppNotFound: '✗ llama.cpp no detectado: inicia llama-server con un modelo (puerto 8080) y vuelve a intentarlo'
     },
     pt: {
       newChat: '+ Novo chat', settingsBtn: 'Configurações', change: 'mudar',
@@ -268,11 +292,19 @@
       handoffChip: p => `📦 Handoff salvo: ${p}`, unknownCmd: c => `Comando desconhecido: /${c}`,
       ctxTitle: max => `Janela de contexto (estimativa) — auto-compactação a 90% de ${max}`,
       sEndpoint: 'Endpoint de IA', sEndpointPh: 'https://…/v1 (compatível com OpenAI)',
-      sEndpointHelp: 'URL base compatível com OpenAI. Padrão: NVIDIA NIM. Com o OmniRoute rodando localmente (localhost:20128) um único endpoint dá acesso a 290+ provedores com roteamento automático.',
+      sEndpointHelp: 'URL base compatível com OpenAI. Padrão: NVIDIA NIM. Os presets detectam os backends locais: OmniRoute (290+ provedores com roteamento automático), Ollama e llama.cpp.',
       sPresetOmni: '🔥 OmniRoute local', sPresetNim: 'NVIDIA NIM (padrão)',
       omniChecking: 'Procurando o OmniRoute em localhost:20128…',
       omniFound: n => `✓ OmniRoute detectado (${n} modelos disponíveis) — endpoint e modelo "auto" definidos, aperte Salvar`,
-      omniNotFound: '✗ OmniRoute não detectado: instale com "npm i -g omniroute", inicie com "omniroute" e tente de novo'
+      omniNotFound: '✗ OmniRoute não detectado: instale com "npm i -g omniroute", inicie com "omniroute" e tente de novo',
+      sPresetOllama: '🦙 Ollama local', sPresetLlamaCpp: '⚡ llama.cpp local',
+      ollamaChecking: 'Procurando o Ollama em localhost:11434…',
+      ollamaFound: n => `✓ Ollama detectado (${n === 1 ? '1 modelo de chat' : n + ' modelos de chat'} na cadeia) — endpoint e modelos definidos, aperte Salvar`,
+      ollamaNoModels: '✗ O Ollama está ativo mas sem modelos de chat: baixe um com "ollama pull llama3.1" e tente de novo',
+      ollamaNotFound: '✗ Ollama não detectado: instale a partir de ollama.com, inicie e tente de novo',
+      llcppChecking: 'Procurando o llama.cpp em localhost:8080…',
+      llcppFound: m => `✓ llama.cpp detectado (modelo ${m}) — endpoint definido, aperte Salvar`,
+      llcppNotFound: '✗ llama.cpp não detectado: inicie o llama-server com um modelo (porta 8080) e tente de novo'
     },
     fr: {
       newChat: '+ Nouveau chat', settingsBtn: 'Paramètres', change: 'changer',
@@ -336,11 +368,19 @@
       handoffChip: p => `📦 Handoff enregistré : ${p}`, unknownCmd: c => `Commande inconnue : /${c}`,
       ctxTitle: max => `Fenêtre de contexte (estimation) — auto-compactage à 90 % de ${max}`,
       sEndpoint: 'Endpoint IA', sEndpointPh: 'https://…/v1 (compatible OpenAI)',
-      sEndpointHelp: 'URL de base compatible OpenAI. Par défaut : NVIDIA NIM. Avec OmniRoute lancé en local (localhost:20128), un seul endpoint donne accès à 290+ fournisseurs avec routage automatique.',
+      sEndpointHelp: 'URL de base compatible OpenAI. Par défaut : NVIDIA NIM. Les préréglages détectent les backends locaux : OmniRoute (290+ fournisseurs avec routage automatique), Ollama et llama.cpp.',
       sPresetOmni: '🔥 OmniRoute local', sPresetNim: 'NVIDIA NIM (défaut)',
       omniChecking: 'Recherche d\'OmniRoute sur localhost:20128…',
       omniFound: n => `✓ OmniRoute détecté (${n} modèles disponibles) — endpoint et modèle « auto » définis, cliquez sur Enregistrer`,
-      omniNotFound: '✗ OmniRoute non détecté : installez-le avec "npm i -g omniroute", lancez-le avec "omniroute" puis réessayez'
+      omniNotFound: '✗ OmniRoute non détecté : installez-le avec "npm i -g omniroute", lancez-le avec "omniroute" puis réessayez',
+      sPresetOllama: '🦙 Ollama local', sPresetLlamaCpp: '⚡ llama.cpp local',
+      ollamaChecking: 'Recherche d\'Ollama sur localhost:11434…',
+      ollamaFound: n => `✓ Ollama détecté (${n === 1 ? '1 modèle de chat' : n + ' modèles de chat'} en chaîne) — endpoint et modèles définis, cliquez sur Enregistrer`,
+      ollamaNoModels: '✗ Ollama est actif mais sans modèle de chat : téléchargez-en un avec "ollama pull llama3.1" puis réessayez',
+      ollamaNotFound: '✗ Ollama non détecté : installez-le depuis ollama.com, lancez-le puis réessayez',
+      llcppChecking: 'Recherche de llama.cpp sur localhost:8080…',
+      llcppFound: m => `✓ llama.cpp détecté (modèle ${m}) — endpoint défini, cliquez sur Enregistrer`,
+      llcppNotFound: '✗ llama.cpp non détecté : lancez llama-server avec un modèle (port 8080) puis réessayez'
     },
     de: {
       newChat: '+ Neuer Chat', settingsBtn: 'Einstellungen', change: 'ändern',
@@ -404,11 +444,19 @@
       handoffChip: p => `📦 Handoff gespeichert: ${p}`, unknownCmd: c => `Unbekannter Befehl: /${c}`,
       ctxTitle: max => `Kontextfenster (Schätzung) — Auto-Verdichtung bei 90 % von ${max}`,
       sEndpoint: 'KI-Endpunkt', sEndpointPh: 'https://…/v1 (OpenAI-kompatibel)',
-      sEndpointHelp: 'OpenAI-kompatible Basis-URL. Standard: NVIDIA NIM. Mit lokal laufendem OmniRoute (localhost:20128) liefert ein einziger Endpunkt 290+ Anbieter mit automatischem Routing.',
+      sEndpointHelp: 'OpenAI-kompatible Basis-URL. Standard: NVIDIA NIM. Die Voreinstellungen erkennen lokale Backends: OmniRoute (290+ Anbieter mit automatischem Routing), Ollama und llama.cpp.',
       sPresetOmni: '🔥 Lokales OmniRoute', sPresetNim: 'NVIDIA NIM (Standard)',
       omniChecking: 'Suche OmniRoute auf localhost:20128…',
       omniFound: n => `✓ OmniRoute erkannt (${n} Modelle verfügbar) — Endpunkt und Modell "auto" gesetzt, drücke Speichern`,
-      omniNotFound: '✗ OmniRoute nicht erkannt: mit "npm i -g omniroute" installieren, mit "omniroute" starten und erneut versuchen'
+      omniNotFound: '✗ OmniRoute nicht erkannt: mit "npm i -g omniroute" installieren, mit "omniroute" starten und erneut versuchen',
+      sPresetOllama: '🦙 Lokales Ollama', sPresetLlamaCpp: '⚡ Lokales llama.cpp',
+      ollamaChecking: 'Suche Ollama auf localhost:11434…',
+      ollamaFound: n => `✓ Ollama erkannt (${n === 1 ? '1 Chat-Modell' : n + ' Chat-Modelle'} in der Kette) — Endpunkt und Modelle gesetzt, drücke Speichern`,
+      ollamaNoModels: '✗ Ollama läuft, aber ohne Chat-Modelle: lade eins mit "ollama pull llama3.1" herunter und versuche es erneut',
+      ollamaNotFound: '✗ Ollama nicht erkannt: von ollama.com installieren, starten und erneut versuchen',
+      llcppChecking: 'Suche llama.cpp auf localhost:8080…',
+      llcppFound: m => `✓ llama.cpp erkannt (Modell ${m}) — Endpunkt gesetzt, drücke Speichern`,
+      llcppNotFound: '✗ llama.cpp nicht erkannt: llama-server mit einem Modell starten (Port 8080) und erneut versuchen'
     }
   };
 

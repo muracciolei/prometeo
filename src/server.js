@@ -71,6 +71,36 @@ function splitForCompact(messages, keep = 6) {
   return { head: messages.slice(0, start), tail: messages.slice(start) };
 }
 
+// Backend AI locali rilevabili dal pannello ⚙ (porte di default di ciascuno).
+const LOCAL_AI_PROBES = {
+  omniroute: 'http://127.0.0.1:20128/v1/models',
+  ollama: 'http://127.0.0.1:11434/v1/models',
+  llamacpp: 'http://127.0.0.1:8080/v1/models',
+};
+
+// Interroga un endpoint /v1/models e riporta i modelli disponibili. found:true
+// solo se la risposta ha la forma OpenAI ({data:[...]}): un altro servizio che
+// occupasse la stessa porta (tipico per la 8080) risponderebbe found:false.
+async function probeLocalAI(url, timeoutMs = 2000) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { signal: ac.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (!data || !Array.isArray(data.data)) throw new Error('risposta non OpenAI');
+    const models = data.data
+      .map(m => (m && typeof m.id === 'string') ? m.id.slice(0, 200) : '')
+      .filter(Boolean)
+      .slice(0, 100);
+    return { found: true, count: data.data.length, models };
+  } catch {
+    return { found: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function createServer() {
   const config = loadConfig();
   const apiKeys = loadApiKeys();
@@ -82,22 +112,16 @@ function createServer() {
   app.use('/vendor/highlight', express.static(path.join(APP_ROOT, 'node_modules', '@highlightjs', 'cdn-assets')));
   app.get('/api/health', (_req, res) => res.json({ ok: true, app: 'PROMETHEUS' }));
 
-  // Rilevamento di OmniRoute in locale (gateway AI multi-provider, porta 20128).
-  // Fatto lato server: la CSP della UI consente fetch solo verso la stessa origine.
-  app.get('/api/omniroute', async (_req, res) => {
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 2000);
-    try {
-      const r = await fetch('http://127.0.0.1:20128/v1/models', { signal: ac.signal });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const data = await r.json();
-      const count = Array.isArray(data && data.data) ? data.data.length : 0;
-      res.json({ found: true, models: count });
-    } catch {
-      res.json({ found: false });
-    } finally {
-      clearTimeout(timer);
-    }
+  // Rilevamento dei backend AI locali OpenAI-compatibili (OmniRoute, Ollama,
+  // llama.cpp). Fatto lato server: la CSP della UI consente fetch solo verso
+  // la stessa origine. Whitelist fissa di destinazioni — mai URL dal client,
+  // sarebbe un proxy SSRF aperto.
+  app.get('/api/local-ai/:nome', async (req, res) => {
+    const url = LOCAL_AI_PROBES[req.params.nome];
+    // typeof, non truthiness: 'constructor' & co. pescherebbero i membri
+    // ereditati da Object.prototype, aggirando la whitelist
+    if (typeof url !== 'string') { res.status(404).json({ found: false }); return; }
+    res.json(await probeLocalAI(url));
   });
 
   const server = http.createServer(app);
@@ -581,4 +605,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { start, createServer, splitForCompact };
+module.exports = { start, createServer, splitForCompact, probeLocalAI, LOCAL_AI_PROBES };

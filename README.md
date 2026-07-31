@@ -31,10 +31,10 @@ e si disinstalla dalle impostazioni di Windows come qualsiasi app.
 l'app mostra un banner "🔑 Nessuna chiave API" — chi la riceve clicca il banner
 (o ⚙) e inserisce la propria chiave NVIDIA, gratuita su build.nvidia.com.
 
-## 🔥 Endpoint AI e OmniRoute (290+ provider)
+## 🔥 Endpoint AI: OmniRoute, Ollama e llama.cpp
 
 Nelle Impostazioni (⚙) la sezione **Endpoint AI** permette di puntare l'app a
-qualsiasi endpoint OpenAI-compatibile. Due preset:
+qualsiasi endpoint OpenAI-compatibile. Quattro preset:
 
 - **NVIDIA NIM (default)** — `https://integrate.api.nvidia.com/v1` con la
   catena di 11 modelli qui sotto.
@@ -45,9 +45,24 @@ qualsiasi endpoint OpenAI-compatibile. Due preset:
   fallback di PROMETHEUS resta come rete di sicurezza (timeout e risposte vuote).
   Se non hai chiavi, il preset inserisce un segnaposto: OmniRoute di default
   accetta qualunque chiave in locale.
+- **🦙 Ollama locale** — se [Ollama](https://ollama.com) è in esecuzione
+  (porta 11434), il pulsante lo rileva e mette in catena i modelli chat
+  installati (embedding e reranker esclusi, max 10): il fallback multi-modello
+  di PROMETHEUS funziona anche tutto in locale. Serve almeno un modello
+  scaricato (`ollama pull llama3.1`).
+- **⚡ llama.cpp locale** — se gira `llama-server` (porta 8080), il pulsante lo
+  rileva e usa il modello caricato all'avvio del server.
+
+Tutto in locale = zero cloud, zero costi, privacy totale. Due cose da sapere:
+i tool dell'agente (scrivere file, eseguire comandi…) richiedono un modello con
+function calling (llama3.1+, qwen2.5/qwen3+, mistral) — la chat Home funziona
+con qualsiasi modello; e un modello locale grosso può metterci parecchio al
+primo token (caricamento in RAM/VRAM): se scade il timeout, alza
+`firstTokenTimeoutMs` in `prometheus.config.json`.
 
 Nulla viene salvato finché non premi **Salva**; il preset NVIDIA NIM ripristina
-endpoint e catena di fabbrica in un clic.
+endpoint e catena di fabbrica in un clic (e toglie le chiavi segnaposto dei
+preset locali, che su NIM darebbero 401).
 
 ## La catena di fallback (11 modelli)
 
@@ -203,8 +218,8 @@ Il tasto ⚙ in alto a destra apre il pannello Impostazioni:
 - **Lingua** dell'app: English, Italiano, Español, Português, Français, Deutsch.
 - **Memoria di progetto**: attiva di default; spegnila se non vuoi che
   l'agente scriva `PROMETHEUS-MEMORY.md` nei tuoi workspace.
-- **Endpoint AI**: l'URL base OpenAI-compatibile, con i preset NVIDIA NIM e
-  OmniRoute locale (vedi la sezione dedicata sopra).
+- **Endpoint AI**: l'URL base OpenAI-compatibile, con i preset NVIDIA NIM,
+  OmniRoute, Ollama e llama.cpp locali (vedi la sezione dedicata sopra).
 - **Chiavi API**: aggiungi quante chiavi vuoi, riordinale (↑↓) o rimuovile —
   l'ordine è la priorità di failover. Salvate in `prometheus.config.json` → `apiKeys`
   (i vecchi `nvidiacode.config.json` e `wundercode.config.json` vengono letti

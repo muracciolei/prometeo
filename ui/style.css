@@ -551,8 +551,8 @@ body.area-home #plan-panel { display: none; }
 .s-row button:hover { color: var(--text); border-color: var(--text-faint); }
 .s-row button.s-del:hover { color: var(--err); border-color: var(--err); }
 .s-add-row { display: flex; gap: 8px; }
-/* Endpoint AI: pulsanti preset (OmniRoute locale / NVIDIA NIM) e stato rilevamento */
-.s-preset-row { display: flex; gap: 8px; margin-top: 8px; }
+/* Endpoint AI: pulsanti preset (OmniRoute / Ollama / llama.cpp / NVIDIA NIM) e stato rilevamento */
+.s-preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .s-preset-row button {
   border: 1px solid var(--border);
   background: var(--bg-card); color: var(--text);

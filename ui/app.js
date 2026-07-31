@@ -1055,6 +1055,8 @@
     $('#s-endpoint-help').textContent = t('sEndpointHelp');
     $('#s-baseurl').placeholder = t('sEndpointPh');
     $('#s-preset-omni').textContent = t('sPresetOmni');
+    $('#s-preset-ollama').textContent = t('sPresetOllama');
+    $('#s-preset-llamacpp').textContent = t('sPresetLlamaCpp');
     $('#s-preset-nim').textContent = t('sPresetNim');
     $('#s-keys-label').textContent = t('sKeys');
     $('#s-keys-help').textContent = t('sKeysHelp');
@@ -1108,8 +1110,9 @@
     $('#s-mem').checked = draft.projectMemory;
     renderMcpList(msg.mcp);
     $('#s-baseurl').value = draft.baseUrl;
+    presetEpoch++; // le probe preset di un'apertura precedente non contano più
     const omniStatus = $('#s-omni-status');
-    omniStatus.classList.add('hidden');
+    omniStatus.textContent = '';
     omniStatus.className = 's-help hidden';
     const sel = $('#s-lang');
     sel.innerHTML = '';
@@ -1125,6 +1128,7 @@
   }
 
   function closeSettings() {
+    presetEpoch++; // invalida le probe preset ancora in volo
     sOverlay.classList.add('hidden');
   }
 
@@ -1147,7 +1151,15 @@
   $('#s-mem').addEventListener('change', ev => { draft.projectMemory = ev.target.checked; });
   $('#s-baseurl').addEventListener('input', ev => { draft.baseUrl = ev.target.value.trim(); });
 
-  // Stato del rilevamento OmniRoute sotto i pulsanti preset.
+  // Solo l'ultimo click sui preset può scrivere draft/stato: una probe in
+  // ritardo (fino a 2s) non deve sovrascrivere una scelta più recente né
+  // sopravvivere a chiudi/riapri del pannello.
+  let presetEpoch = 0;
+  // Chiavi segnaposto piantate dai preset locali (quei backend ignorano il
+  // bearer): il ritorno a NVIDIA NIM le toglie, o la catena andrebbe in 401.
+  const CHIAVI_SEGNAPOSTO = ['omniroute-local', 'ollama-local', 'llamacpp-local'];
+
+  // Stato del rilevamento dei backend locali sotto i pulsanti preset.
   function setOmniStatus(text, kind) {
     const st = $('#s-omni-status');
     st.textContent = text;
@@ -1159,10 +1171,12 @@
   // e, se c'è, imposta endpoint + modello 'auto'. Nulla è salvato finché non
   // si preme Salva.
   $('#s-preset-omni').addEventListener('click', async () => {
+    const epoca = ++presetEpoch;
     setOmniStatus(t('omniChecking'), '');
     try {
-      const r = await fetch('/api/omniroute');
+      const r = await fetch('/api/local-ai/omniroute');
       const data = await r.json();
+      if (epoca !== presetEpoch) return; // superato da un click o chiudi/riapri
       if (!data.found) { setOmniStatus(t('omniNotFound'), 'err'); return; }
       draft.baseUrl = 'http://localhost:20128/v1';
       $('#s-baseurl').value = draft.baseUrl;
@@ -1171,14 +1185,64 @@
       // l'app anche senza chiavi NVIDIA.
       if (!draft.apiKeys.length) draft.apiKeys.push('omniroute-local');
       renderSettingsLists();
-      setOmniStatus(t('omniFound', data.models || 0), 'ok');
+      setOmniStatus(t('omniFound', data.count || 0), 'ok');
     } catch {
-      setOmniStatus(t('omniNotFound'), 'err');
+      if (epoca === presetEpoch) setOmniStatus(t('omniNotFound'), 'err');
+    }
+  });
+
+  // Preset "Ollama locale": rileva Ollama su localhost:11434 e mette in catena
+  // i modelli chat installati (esclusi embedding/reranker, che non chattano).
+  // Ollama ignora la chiave API: un segnaposto sblocca l'app se non ce ne sono.
+  $('#s-preset-ollama').addEventListener('click', async () => {
+    const epoca = ++presetEpoch;
+    setOmniStatus(t('ollamaChecking'), '');
+    try {
+      const r = await fetch('/api/local-ai/ollama');
+      const data = await r.json();
+      if (epoca !== presetEpoch) return; // superato da un click o chiudi/riapri
+      if (!data.found) { setOmniStatus(t('ollamaNotFound'), 'err'); return; }
+      const modelli = (data.models || []).filter(m => !/embed|rerank/i.test(m)).slice(0, 10);
+      if (!modelli.length) { setOmniStatus(t('ollamaNoModels'), 'err'); return; }
+      draft.baseUrl = 'http://localhost:11434/v1';
+      $('#s-baseurl').value = draft.baseUrl;
+      draft.models = modelli;
+      if (!draft.apiKeys.length) draft.apiKeys.push('ollama-local');
+      renderSettingsLists();
+      setOmniStatus(t('ollamaFound', modelli.length), 'ok');
+    } catch {
+      if (epoca === presetEpoch) setOmniStatus(t('ollamaNotFound'), 'err');
+    }
+  });
+
+  // Preset "llama.cpp locale": rileva llama-server su localhost:8080 e usa il
+  // modello che riporta (di solito uno solo, il .gguf caricato all'avvio).
+  $('#s-preset-llamacpp').addEventListener('click', async () => {
+    const epoca = ++presetEpoch;
+    setOmniStatus(t('llcppChecking'), '');
+    try {
+      const r = await fetch('/api/local-ai/llamacpp');
+      const data = await r.json();
+      if (epoca !== presetEpoch) return; // superato da un click o chiudi/riapri
+      if (!data.found) { setOmniStatus(t('llcppNotFound'), 'err'); return; }
+      const id = (data.models && data.models[0]) || 'default';
+      draft.baseUrl = 'http://localhost:8080/v1';
+      $('#s-baseurl').value = draft.baseUrl;
+      draft.models = [id];
+      if (!draft.apiKeys.length) draft.apiKeys.push('llamacpp-local');
+      renderSettingsLists();
+      // nello stato si mostra solo il nome del file, non l'eventuale percorso
+      setOmniStatus(t('llcppFound', id.split(/[\\/]/).pop()), 'ok');
+    } catch {
+      if (epoca === presetEpoch) setOmniStatus(t('llcppNotFound'), 'err');
     }
   });
 
   // Preset "NVIDIA NIM": ripristina endpoint e catena di fabbrica.
   $('#s-preset-nim').addEventListener('click', () => {
+    presetEpoch++; // vince la scelta esplicita: le probe pendenti decadono
+    // con NIM serve una chiave vera: via i segnaposto dei preset locali
+    draft.apiKeys = draft.apiKeys.filter(k => !CHIAVI_SEGNAPOSTO.includes(k));
     if (sDefaults.baseUrl) {
       draft.baseUrl = sDefaults.baseUrl;
       $('#s-baseurl').value = draft.baseUrl;
