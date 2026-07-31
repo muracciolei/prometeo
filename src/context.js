@@ -1,8 +1,10 @@
-// Contesto di progetto e Skills per il system prompt dell'agente.
+// Contesto di progetto, memoria e Skills per il system prompt dell'agente.
 //
 // - loadWorkspaceContext: se nel workspace c'è un file di contesto (PROMETHEUS.md
 //   generato da /init, i legacy NVIDIACODE.md/WUNDERCODE.md, o un CLAUDE.md),
 //   viene iniettato nel system prompt — stesso pattern di Claude Code con CLAUDE.md.
+// - memoria di progetto: PROMETHEUS-MEMORY.md (fatti durevoli distillati dalle
+//   sessioni precedenti, v. src/memory.js) entra nel prompt accanto al contesto.
 // - listSkills: elenca le skills (cartelle con dentro SKILL.md, stesso formato di
 //   https://github.com/anthropics/skills — frontmatter YAML con name/description).
 //   Si cercano in DATA_ROOT/skills (le tue, accanto all'exe o nella repo) e in
@@ -11,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { APP_ROOT, DATA_ROOT } = require('./config');
+const { MEMORY_FILE, loadProjectMemory } = require('./memory');
 
 const CONTEXT_FILES = ['PROMETHEUS.md', 'NVIDIACODE.md', 'WUNDERCODE.md', 'CLAUDE.md'];
 const MAX_CONTEXT_CHARS = 8000;   // il file entra nel prompt a ogni giro: tetto prudente
@@ -69,12 +72,19 @@ function listSkills(dirs) {
 }
 
 // Blocco extra da appendere al system prompt dell'agente (stringa vuota se
-// non c'è nulla): contesto del progetto + elenco delle skills disponibili.
-function promptExtras(workspace) {
+// non c'è nulla): contesto del progetto + memoria + elenco delle skills.
+// opts.memory: false = memoria disattivata dalle impostazioni (config.projectMemory).
+function promptExtras(workspace, opts = {}) {
   let out = '';
   const ctx = loadWorkspaceContext(workspace);
   if (ctx) {
     out += `\n\nCONTESTO DEL PROGETTO (dal file ${ctx.name} nel workspace — rispetta le sue convenzioni e i suoi comandi):\n${ctx.text}`;
+  }
+  if (opts.memory !== false) {
+    const mem = loadProjectMemory(workspace);
+    if (mem) {
+      out += `\n\nMEMORIA DEL PROGETTO (${MEMORY_FILE} — fatti durevoli distillati dalle sessioni precedenti in questo workspace; fidati ma, in caso di dubbio, verifica sul codice):\n${mem.text}`;
+    }
   }
   const skills = listSkills();
   if (skills.length) {

@@ -952,7 +952,7 @@
 
   // ---------- Impostazioni ----------
   const sOverlay = $('#settings-overlay');
-  const draft = { apiKeys: [], models: [], baseUrl: '', language: 'it', showApiErrors: false };
+  const draft = { apiKeys: [], models: [], baseUrl: '', language: 'it', showApiErrors: false, projectMemory: true };
   // Default di fabbrica ricevuti dal server con il messaggio 'settings':
   // usati dal preset "NVIDIA NIM" per ripristinare endpoint e catena originali.
   let sDefaults = { baseUrl: '', models: [] };
@@ -991,6 +991,8 @@
   function applySettingsTexts() {
     $('#s-title').textContent = t('sTitle');
     $('#s-lang-label').textContent = t('sLang');
+    $('#s-mem-label').textContent = t('sMemLabel');
+    $('#s-mem-help').textContent = t('sMemHelp');
     $('#s-apierr-label').textContent = t('sApiErrLabel');
     $('#s-apierr-help').textContent = t('sApiErrHelp');
     $('#s-endpoint-label').textContent = t('sEndpoint');
@@ -1016,8 +1018,10 @@
     draft.baseUrl = msg.baseUrl || '';
     draft.language = msg.language || state.language || 'it';
     draft.showApiErrors = msg.showApiErrors === true;
+    draft.projectMemory = msg.projectMemory !== false;
     if (msg.defaults) sDefaults = msg.defaults;
     $('#s-apierr').checked = draft.showApiErrors;
+    $('#s-mem').checked = draft.projectMemory;
     $('#s-baseurl').value = draft.baseUrl;
     const omniStatus = $('#s-omni-status');
     omniStatus.classList.add('hidden');
@@ -1055,6 +1059,7 @@
   $('#s-model-input').addEventListener('keydown', ev => { if (ev.key === 'Enter') addFromInput('#s-model-input', draft.models); });
   $('#s-lang').addEventListener('change', ev => { draft.language = ev.target.value; });
   $('#s-apierr').addEventListener('change', ev => { draft.showApiErrors = ev.target.checked; });
+  $('#s-mem').addEventListener('change', ev => { draft.projectMemory = ev.target.checked; });
   $('#s-baseurl').addEventListener('input', ev => { draft.baseUrl = ev.target.value.trim(); });
 
   // Stato del rilevamento OmniRoute sotto i pulsanti preset.
@@ -1101,7 +1106,7 @@
   $('#s-save').addEventListener('click', () => {
     if (!draft.apiKeys.length) { alert(t('sNeedKey')); return; }
     if (!draft.models.length) { alert(t('sNeedModel')); return; }
-    send({ type: 'save_settings', settings: { apiKeys: draft.apiKeys, models: draft.models, baseUrl: draft.baseUrl, language: draft.language, showApiErrors: draft.showApiErrors === true } });
+    send({ type: 'save_settings', settings: { apiKeys: draft.apiKeys, models: draft.models, baseUrl: draft.baseUrl, language: draft.language, showApiErrors: draft.showApiErrors === true, projectMemory: draft.projectMemory !== false } });
   });
 
   $('#btn-ws').addEventListener('click', async () => {
