@@ -20,6 +20,9 @@
   const modeToggle = $('#mode-toggle');
   const tabHome = $('#tab-home');
   const tabCode = $('#tab-code');
+  const planPanel = $('#plan-panel');
+  const planList = $('#plan-list');
+  const planCount = $('#plan-count');
 
   marked.setOptions({ breaks: true, gfm: true });
 
@@ -90,12 +93,36 @@
     if (e) e.remove();
   }
 
+  // Pannello del piano (tool update_plan): il testo dei passi viene dal
+  // modello, quindi SOLO textContent — mai innerHTML.
+  const PLAN_MARKS = { pending: '○', in_progress: '◉', done: '✓' };
+  function renderPlan(steps) {
+    state.plan = Array.isArray(steps) ? steps : [];
+    planList.innerHTML = '';
+    if (!state.plan.length) {
+      planPanel.classList.add('hidden');
+      planPanel.classList.remove('collapsed'); // il collapse non deve sopravvivere a un cambio sessione
+      return;
+    }
+    for (const s of state.plan) {
+      const li = el('li', 'plan-step ' + (PLAN_MARKS[s.status] ? s.status : 'pending'));
+      li.appendChild(el('span', 'plan-mark', PLAN_MARKS[s.status] || '○'));
+      li.appendChild(el('span', 'plan-text', String(s.text || '')));
+      planList.appendChild(li);
+    }
+    const done = state.plan.filter(s => s.status === 'done').length;
+    planCount.textContent = done + '/' + state.plan.length;
+    planPanel.classList.remove('hidden');
+  }
+  $('#plan-head').addEventListener('click', () => planPanel.classList.toggle('collapsed'));
+
   function showEmpty() {
     chat.innerHTML = '';
     state.curAssistant = null;
     state.curThinking = null;
     state.afterTools = false;
     state.toolCards.clear();
+    renderPlan([]);
     const wrap = el('div', '', '');
     wrap.id = 'empty';
     const big = el('div', 'big', '');
@@ -178,7 +205,8 @@
 
   const TOOL_ICONS = {
     read_file: '📄', write_file: '✏️', edit_file: '🔧',
-    list_dir: '📁', glob: '🔍', grep: '🔎', run_command: '💻'
+    list_dir: '📁', glob: '🔍', grep: '🔎', run_command: '💻',
+    web_fetch: '🌐', update_plan: '📋'
   };
 
   function toolArgSummary(name, args) {
@@ -186,6 +214,8 @@
     if (args.path) return args.path;
     if (args.pattern) return args.pattern;
     if (args.command) return args.command;
+    if (args.url) return args.url;
+    if (Array.isArray(args.steps)) return t('planSteps', args.steps.length);
     return JSON.stringify(args).slice(0, 120);
   }
 
@@ -297,6 +327,16 @@
     card.appendChild(el('div', 'perm-title', t('permRequest', req.name)));
     const detail = el('div', 'perm-detail');
     if (req.name === 'run_command') detail.textContent = req.args.command || '';
+    else if (req.name === 'web_fetch') {
+      // URL NORMALIZZATO, non la stringa grezza: newline/tab nell'argomento
+      // permetterebbero di mostrare un host e contattarne un altro.
+      let shown = String(req.args.url || '').slice(0, 600);
+      try {
+        const u = new URL(req.args.url);
+        shown = u.href.slice(0, 600) + '\nHost: ' + u.hostname;
+      } catch { /* URL malformato: si mostra il grezzo troncato */ }
+      detail.textContent = shown;
+    }
     else if (req.name === 'write_file') detail.textContent = `${req.args.path}\n---\n${String(req.args.content || '').slice(0, 1500)}`;
     else if (req.name === 'edit_file') detail.textContent = `${req.args.path}\n--- rimuove ---\n${String(req.args.old_string || '').slice(0, 600)}\n--- inserisce ---\n${String(req.args.new_string || '').slice(0, 600)}`;
     else detail.textContent = JSON.stringify(req.args, null, 2).slice(0, 1500);
@@ -432,6 +472,7 @@
     $('.powered').textContent = t('tagline');
     $('.mp-title').textContent = t('chainTitle');
     $('.mp-hint').textContent = t('chainHint');
+    $('#plan-title').textContent = t('planTitle');
     input.placeholder = t('placeholder');
     renderPermMode();
     renderModeToggle();
@@ -488,6 +529,7 @@
     state.curAssistant = null;
     state.curThinking = null;
     state.toolCards.clear();
+    renderPlan([]); // la sessione caricata ripopola il piano dai suoi eventi 'plan'
     if (!transcript || !transcript.length) { showEmpty(); return; }
     for (const item of transcript) {
       if (item.kind === 'user') {
@@ -530,6 +572,7 @@
       else if (item.kind === 'compact') addSysChip(t('compactChip', fmtTokens(item.before || 0), fmtTokens(item.after || 0)), '');
       else if (item.kind === 'note') addNote(item.text || '');
       else if (item.kind === 'handoff') addSysChip(t('handoffChip', item.file), '');
+      else if (item.kind === 'plan') renderPlan(item.steps || []);
     }
     state.curAssistant = null;
     scrollDown(true);
@@ -797,6 +840,10 @@
       case 'tool_end':
         endToolCard(msg.id, msg.output || '');
         state.afterTools = true;
+        break;
+
+      case 'plan':
+        renderPlan(msg.steps || []);
         break;
 
       case 'permission_request':

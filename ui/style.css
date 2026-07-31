@@ -360,6 +360,30 @@ body {
 /* ---------- Composer ---------- */
 #composer { padding: 8px 26px 18px; max-width: 912px; margin: 0 auto; width: 100%; position: relative; }
 
+/* Pannello del piano (tool update_plan) */
+#plan-panel {
+  margin: 0 6px 8px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  font-size: 12.5px;
+}
+#plan-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; user-select: none; }
+#plan-title { font-weight: 600; }
+#plan-count { color: var(--text-dim); margin-left: auto; }
+#plan-caret { color: var(--text-dim); transition: transform .15s; }
+#plan-panel.collapsed #plan-caret { transform: rotate(-90deg); }
+#plan-panel.collapsed #plan-list { display: none; }
+#plan-list { list-style: none; margin: 0; padding: 0 12px 8px; max-height: 170px; overflow-y: auto; }
+.plan-step { display: flex; gap: 8px; padding: 2px 0; align-items: baseline; }
+.plan-mark { flex: none; width: 14px; text-align: center; color: var(--text-dim); }
+.plan-step.in_progress .plan-mark { color: var(--accent); }
+.plan-step.in_progress .plan-text { color: var(--text); }
+.plan-step.done .plan-mark { color: var(--ok); }
+.plan-step.done .plan-text { text-decoration: line-through; color: var(--text-dim); }
+body.area-home #plan-panel { display: none; }
+
 /* Barra della finestra di contesto */
 /* Banner "manca la chiave API": visibile solo quando apiKeyCount è 0 */
 #key-banner {

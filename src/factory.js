@@ -8,7 +8,7 @@ const { Agent } = require('./agent');
 const { TOOL_DEFS } = require('./tools');
 
 const READ_ONLY_TOOLS = TOOL_DEFS.filter(t =>
-  ['read_file', 'list_dir', 'glob', 'grep'].includes(t.function.name)
+  ['read_file', 'list_dir', 'glob', 'grep', 'web_fetch'].includes(t.function.name)
 );
 
 // Modello preferito per ruolo (se presente in catena; altrimenti catena normale).
@@ -143,6 +143,7 @@ class FactoryAgent {
     this.transcript = [];
     this.alwaysAllow = new Set();
     this.checkpoints = [];       // condivisa con i sotto-agenti: /revert copre tutta la pipeline
+    this.plan = [];              // aggiornato dai ruoli via update_plan (v. runRole)
     this.permissionMode = config.permissionMode === 'ask' ? 'ask' : 'auto';
     this.workspace = config.workspace;
     this.preferredModel = null;
@@ -197,6 +198,10 @@ class FactoryAgent {
     for (const item of sub.transcript) {
       if (item.kind !== 'user') this.transcript.push(item);
     }
+
+    // Il piano del ruolo diventa quello della factory: senza questa copia
+    // persist() salverebbe un piano vuoto/stantio mentre la UI mostra il suo.
+    if (Array.isArray(sub.plan) && sub.plan.length) this.plan = sub.plan;
 
     if (sub.failed) return null;
     const lastText = [...sub.messages].reverse().find(m => m.role === 'assistant' && m.content && m.content.trim());

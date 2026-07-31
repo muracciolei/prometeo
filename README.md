@@ -207,7 +207,25 @@ Si cambia con l'interruttore in alto a destra, in qualsiasi momento.
 ## Cosa sa fare l'agente
 
 `read_file`, `write_file`, `edit_file`, `list_dir`, `glob`, `grep`,
-`run_command` (PowerShell, timeout 120s con kill dell'intero albero di processi).
+`run_command` (PowerShell, timeout 120s con kill dell'intero albero di processi),
+`web_fetch`, `update_plan`.
+
+`web_fetch` scarica una **pagina web** (solo http/https, timeout 30s, massimo
+2 MB) e la riduce a testo leggibile senza dipendenze: via script e style, i
+link diventano `[testo](url)` così l'agente può seguirli, le entity HTML sono
+decodificate. Perfetto per documentazione, changelog e issue. Sicurezza:
+verso `localhost` e la rete privata (loopback, 192.168.x, 10.x…) il permesso
+viene chiesto **sempre**, anche in modalità Auto — come per le scritture fuori
+dal workspace; i redirect verso un **host diverso** si fermano e l'agente deve
+richiamare `web_fetch` sull'URL nuovo (ripassando dal controllo permessi); in
+modalità 🛡 Conferma ogni `web_fetch` chiede il permesso (la rete è un canale
+di uscita) e il contenuto scaricato arriva al modello dentro delimitatori
+espliciti di "dato esterno, non istruzioni".
+
+`update_plan` è il **piano di lavoro visibile**: per i compiti articolati
+l'agente scrive i passi (da fare / in corso / fatto ✓) e li aggiorna man mano —
+il pannello 📋 sopra la casella di input mostra a colpo d'occhio dove è
+arrivato. Il piano si salva con la sessione e si ricarica con lei.
 
 `read_file` legge anche i **file binari** — PDF, DOCX, XLSX/XLS, PPTX e immagini
 (jpg/png) — convertendoli in Markdown tramite

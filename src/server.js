@@ -158,6 +158,7 @@ function createServer() {
       agent.forcedModel = old.forcedModel;
       agent.checkpoints = old.checkpoints;
       agent.memoryMsgCount = old.memoryMsgCount;
+      agent.plan = old.plan || [];
     };
 
     // persist usa un contesto catturato PRIMA dell'await del run: se nel
@@ -173,7 +174,8 @@ function createServer() {
           messages: ctx.agent.messages,
           transcript: ctx.agent.transcript,
           preferredModel: ctx.agent.preferredModel,
-          checkpoints: ctx.agent.checkpoints || []
+          checkpoints: ctx.agent.checkpoints || [],
+          plan: ctx.agent.plan || []
         });
         send({ type: 'sessions', sessions: await listSessions() });
       } catch (err) {
@@ -425,6 +427,7 @@ function createServer() {
             agent.transcript = s.transcript || [];
             agent.preferredModel = s.preferredModel || null;
             agent.checkpoints = Array.isArray(s.checkpoints) ? s.checkpoints : [];
+            agent.plan = Array.isArray(s.plan) ? s.plan : [];
             if (s.workspace) agent.workspace = s.workspace;
             agent.contextTokens = estimateTokens(agent.messages);
             send({
