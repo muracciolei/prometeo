@@ -112,7 +112,8 @@ class Agent {
     // default: i ruoli Factory e la Home hanno già il loro promptText.
     let extras = '';
     if (!this.promptText) {
-      try { extras = promptExtras(this.workspace); } catch { /* senza contesto si lavora lo stesso */ }
+      try { extras = promptExtras(this.workspace, { memory: this.config.projectMemory !== false }); }
+      catch { /* senza contesto si lavora lo stesso */ }
     }
 
     try {

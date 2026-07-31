@@ -62,6 +62,7 @@ const DEFAULTS = {
   permissionMode: 'auto',      // 'auto' = esegue i tool senza chiedere; 'ask' = conferma ogni volta
   language: 'it',              // lingua UI: en | it | es | pt | fr | de
   showApiErrors: false,        // false = niente chip di fallback/retry in chat (per sviluppatori: true)
+  projectMemory: true,         // memoria per workspace: distilla i fatti durevoli in PROMETHEUS-MEMORY.md
   contextWindow: 500000,       // massimo della barra di contesto (token, stima)
   firstTokenTimeoutMs: 90000,
   idleTimeoutMs: 120000,
@@ -129,6 +130,7 @@ function loadConfig() {
   if (cfg.permissionMode !== 'ask') cfg.permissionMode = 'auto';
   if (!['en', 'it', 'es', 'pt', 'fr', 'de'].includes(cfg.language)) cfg.language = 'it';
   cfg.showApiErrors = cfg.showApiErrors === true;
+  cfg.projectMemory = cfg.projectMemory !== false; // attiva salvo opt-out esplicito
   return cfg;
 }
 

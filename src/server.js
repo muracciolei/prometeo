@@ -53,6 +53,11 @@ REGOLE:
 - Unica eccezione: se l'utente ti chiede ESPLICITAMENTE di creare o modificare file sul suo computer o di eseguire comandi, digli che basta passare alla scheda Code (in alto) dove l'agente può operare davvero sui file, e la conversazione continua da dove siete. In tutti gli altri casi non nominare mai la scheda Code.`;
 }
 const { newSessionId, saveSession, loadSession, listSessions, deleteSession } = require('./sessions');
+const { loadProjectMemory, memoryPrompt, cleanMemoryOutput, sliceForMemory, saveProjectMemory } = require('./memory');
+
+// Memoria di progetto: distilla solo quando si sono accumulati abbastanza
+// messaggi nuovi (una chiamata API a ogni turno sarebbe uno spreco).
+const MEMORY_MIN_NEW_MSGS = 8;
 
 // Divide la storia per la compattazione: head da riassumere + tail degli
 // ultimi messaggi tenuti verbatim. Il taglio non spezza mai una coppia
@@ -152,6 +157,7 @@ function createServer() {
       agent.preferredModel = old.preferredModel;
       agent.forcedModel = old.forcedModel;
       agent.checkpoints = old.checkpoints;
+      agent.memoryMsgCount = old.memoryMsgCount;
     };
 
     // persist usa un contesto catturato PRIMA dell'await del run: se nel
@@ -172,6 +178,36 @@ function createServer() {
         send({ type: 'sessions', sessions: await listSessions() });
       } catch (err) {
         send({ type: 'error', text: 'Salvataggio sessione fallito: ' + err.message });
+      }
+      await maybeUpdateMemory(ctx);
+    };
+
+    // Distilla i fatti durevoli di messagesList in PROMETHEUS-MEMORY.md nel
+    // workspace: il modello riceve la memoria attuale e riscrive il file
+    // completo (merge intelligente), v. src/memory.js per prompt e tetti.
+    const updateProjectMemory = async (theAgent, messagesList) => {
+      const existing = loadProjectMemory(theAgent.workspace);
+      const raw = await summarize(messagesList, memoryPrompt(existing ? existing.text : ''));
+      const text = cleanMemoryOutput(raw);
+      if (!text || (existing && text === existing.text.trim())) return; // niente di nuovo
+      await saveProjectMemory(theAgent.workspace, text);
+    };
+
+    // Aggiornamento con soglia, best-effort: la memoria non deve mai rompere
+    // il salvataggio della sessione. In Home (chat) non c'è lavoro sul
+    // workspace, quindi niente memoria.
+    const maybeUpdateMemory = async ctx => {
+      const a = ctx.agent;
+      if (config.projectMemory === false || (ctx.mode || 'single') === 'chat') return;
+      if (!apiKeys.length || a.running) return;
+      const from = a.memoryMsgCount || 0;
+      if (a.messages.length - from < MEMORY_MIN_NEW_MSGS) return;
+      const slice = sliceForMemory(a.messages, from);
+      a.memoryMsgCount = a.messages.length; // subito: evita distillazioni doppie in parallelo
+      try {
+        await updateProjectMemory(a, slice);
+      } catch {
+        a.memoryMsgCount = from; // fallita (es. catena in cooldown): riprova al prossimo salvataggio
       }
     };
 
@@ -201,13 +237,23 @@ function createServer() {
       // così l'agente non perde i dettagli su cui sta lavorando adesso.
       let { head, tail } = splitForCompact(agent.messages, 6);
       if (head.length < 2) { head = agent.messages; tail = []; }
+      // L'head sta per essere ridotto a riassunto: è il momento giusto per
+      // distillarne i fatti durevoli nella memoria di progetto, in parallelo
+      // al riassunto e best-effort (un fallimento non blocca la compattazione).
+      const memJob = (config.projectMemory !== false && mode !== 'chat' && apiKeys.length && head.length >= 2)
+        ? updateProjectMemory(agent, sliceForMemory(head, 0)).catch(() => { /* best-effort */ })
+        : null;
       const summary = await summarize(head, COMPACT_PROMPT);
+      if (memJob) await memJob;
       if (!summary) throw new Error('Compattazione fallita: riassunto vuoto');
       agent.messages = [
         { role: 'user', content: 'CONTESTO COMPATTATO (riepilogo della conversazione precedente):\n' + summary },
         { role: 'assistant', content: 'Ho ricevuto il riepilogo del contesto precedente. Continuo da qui.' },
         ...tail
       ];
+      // Il pregresso è già stato distillato: la soglia della memoria riparte
+      // dopo i 2 messaggi sintetici, così il tail entra nel prossimo giro.
+      agent.memoryMsgCount = 2;
       const after = estimateTokens(agent.messages);
       agent.contextTokens = after;
       agent.transcript.push({ kind: 'compact', before, after, auto: !!auto });
@@ -413,6 +459,7 @@ function createServer() {
               baseUrl: config.baseUrl,
               language: config.language || 'it',
               showApiErrors: config.showApiErrors === true,
+              projectMemory: config.projectMemory !== false,
               // Default di fabbrica: servono ai pulsanti preset del pannello ⚙
               // (ripristino NVIDIA NIM) senza duplicare la catena lato UI.
               defaults: { baseUrl: DEFAULTS.baseUrl, models: [...DEFAULTS.models] }
@@ -433,15 +480,18 @@ function createServer() {
             if (newLang) patch.language = newLang;
             if (newBaseUrl) patch.baseUrl = newBaseUrl;
             if (typeof s.showApiErrors === 'boolean') patch.showApiErrors = s.showApiErrors;
+            if (typeof s.projectMemory === 'boolean') patch.projectMemory = s.projectMemory;
             saveConfigPatch(patch);
             if (patch.apiKeys) { apiKeys.length = 0; apiKeys.push(...patch.apiKeys); }
             if (patch.models) config.models = patch.models;
             if (patch.language) config.language = patch.language;
             if (patch.baseUrl) config.baseUrl = patch.baseUrl;
             if (patch.showApiErrors !== undefined) config.showApiErrors = patch.showApiErrors;
+            if (patch.projectMemory !== undefined) config.projectMemory = patch.projectMemory;
             agent.config.models = config.models;
             agent.config.language = config.language;
             agent.config.baseUrl = config.baseUrl;
+            agent.config.projectMemory = config.projectMemory; // l'agente in corsa segue subito l'opzione
             if (mode === 'chat') agent.promptText = chatPrompt(config.language); // la lingua del prompt Home segue le impostazioni
             agent.apiKeys = [...apiKeys];
             if (agent.forcedModel && !config.models.includes(agent.forcedModel)) agent.forcedModel = null;
@@ -452,6 +502,7 @@ function createServer() {
               language: config.language,
               baseUrl: config.baseUrl,
               showApiErrors: config.showApiErrors === true,
+              projectMemory: config.projectMemory !== false,
               health: healthSnapshot(config.models)
             });
             break;

@@ -25,6 +25,9 @@ dist/installer/*
 dist/installer/Site/*
 !dist/installer/Site/index.html
 
+# Memoria di progetto generata dall'app (per-macchina, non va condivisa)
+PROMETHEUS-MEMORY.md
+
 # Locale / temporanei
 .claude/settings.local.json
 *.log

@@ -138,15 +138,24 @@ Digita `/` nella casella per il menù:
 - **/handoff** — genera `HANDOFF.md` nel workspace: documento di passaggio
   consegne (obiettivo, cosa è stato fatto, file toccati, prossimi passi).
 
-## 🧠 Contesto di progetto e Skills
+## 🧠 Contesto di progetto, Memoria e Skills
 
-Due meccanismi rendono l'agente più bravo **senza** che tu debba spiegare nulla:
+Tre meccanismi rendono l'agente più bravo **senza** che tu debba spiegare nulla:
 
 - **Contesto auto-caricato**: se nel workspace c'è un `PROMETHEUS.md` (generato
   da `/init`; valgono anche i vecchi `NVIDIACODE.md`/`WUNDERCODE.md` o un
   `CLAUDE.md`), viene iniettato automaticamente nel prompt di sistema a ogni
   richiesta — l'agente conosce convenzioni, comandi e struttura del progetto
   da subito, come Claude Code col suo CLAUDE.md.
+- **Memoria di progetto**: mentre lavori, PROMETHEUS distilla i fatti
+  **durevoli** delle sessioni (decisioni prese, convenzioni scoperte, gotcha,
+  tue preferenze) in un file `PROMETHEUS-MEMORY.md` nella radice del workspace,
+  aggiornandolo con merge intelligente e un tetto di dimensione. Nelle sessioni
+  successive quel file torna automaticamente nel prompt: l'agente "si ricorda"
+  del progetto. È un normale file Markdown: puoi leggerlo, correggerlo o
+  cancellarlo quando vuoi, e disattivare tutto dal pannello ⚙ (ispirato a
+  [claude-mem](https://github.com/thedotmack/claude-mem), in versione nativa
+  senza dipendenze).
 - **Skills**: la cartella `skills/` contiene guide operative (una cartella con
   `SKILL.md` ciascuna, formato compatibile con
   [anthropics/skills](https://github.com/anthropics/skills)). L'agente vede
@@ -164,6 +173,8 @@ installate, e solo alla fine codice nuovo.
 
 Il tasto ⚙ in alto a destra apre il pannello Impostazioni:
 - **Lingua** dell'app: English, Italiano, Español, Português, Français, Deutsch.
+- **Memoria di progetto**: attiva di default; spegnila se non vuoi che
+  l'agente scriva `PROMETHEUS-MEMORY.md` nei tuoi workspace.
 - **Endpoint AI**: l'URL base OpenAI-compatibile, con i preset NVIDIA NIM e
   OmniRoute locale (vedi la sezione dedicata sopra).
 - **Chiavi API**: aggiungi quante chiavi vuoi, riordinale (↑↓) o rimuovile —
