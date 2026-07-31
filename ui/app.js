@@ -157,7 +157,7 @@
     clearEmpty();
     const wrap = el('div', 'msg assistant');
     const who = el('div', 'who');
-    who.appendChild(el('span', '', 'PROMETHEUS'));
+    who.appendChild(el('span', '', 'PROMETEO'));
     const wm = el('span', 'who-model', state.currentModel || '');
     who.appendChild(wm);
     wrap.appendChild(who);
@@ -414,7 +414,7 @@
     clearEmpty();
     const wrap = el('div', 'msg assistant');
     const who = el('div', 'who');
-    who.appendChild(el('span', '', 'PROMETHEUS'));
+    who.appendChild(el('span', '', 'PROMETEO'));
     wrap.appendChild(who);
     const mdEl = el('div', 'md');
     const html = marked.parse(text);

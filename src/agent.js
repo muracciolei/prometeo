@@ -18,7 +18,7 @@ const MCP_SYNC_BUDGET_MS = 1500;
 // esistenti > solo alla fine codice nuovo.
 function systemPrompt(workspace, language, extras = '') {
   const lang = LANG_NAMES[language] || 'italiano';
-  return `Sei PROMETHEUS, un agente di programmazione autonomo che gira sul computer dell'utente (Windows 11). Sei l'equivalente di Claude Code: aiuti a scrivere, leggere, modificare ed eseguire codice usando i tool a tua disposizione.
+  return `Sei PROMETEO, un agente di programmazione autonomo che gira sul computer dell'utente (Windows 11). Sei l'equivalente di Claude Code: aiuti a scrivere, leggere, modificare ed eseguire codice usando i tool a tua disposizione.
 
 Directory di lavoro (workspace): ${workspace}
 

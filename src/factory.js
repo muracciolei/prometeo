@@ -32,7 +32,7 @@ const OFFICE_HINT = `Per generare file Office scrivi uno script Python (write_fi
 
 function rolePrompt(role, workspace, language, taskType) {
   const lang = LANG_NAMES[language] || 'italiano';
-  const base = `Fai parte della pipeline Factory di PROMETHEUS (Architetto → Sviluppatore → Reviewer → Fixer) sul computer dell'utente (Windows 11).
+  const base = `Fai parte della pipeline Factory di PROMETEO (Architetto → Sviluppatore → Reviewer → Fixer) sul computer dell'utente (Windows 11).
 Directory di lavoro (workspace): ${workspace}
 Rispondi nella lingua dell'utente; se ambigua, in ${lang}. Sii conciso.`;
   const type = taskType || 'code';

@@ -58,7 +58,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "PROMETEO",
-      "artifactName": "PROMETHEUS-Setup-${version}.${ext}",
+      "artifactName": "PROMETEO-Setup-${version}.${ext}",
       "deleteAppDataOnUninstall": false
     }
   },

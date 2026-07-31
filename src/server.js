@@ -46,7 +46,7 @@ Sii concreto e completo: chi legge non ha visto la conversazione. Niente premess
 const CHAT_LANGS = { en: 'inglese', it: 'italiano', es: 'spagnolo', pt: 'portoghese', fr: 'francese', de: 'tedesco' };
 function chatPrompt(language) {
   const lang = CHAT_LANGS[language] || 'italiano';
-  return `Sei PROMETHEUS, un assistente AI di conversazione: rispondi a domande, spieghi concetti, ragioni, scrivi testi e mostri esempi di codice direttamente in chat.
+  return `Sei PROMETEO, un assistente AI di conversazione: rispondi a domande, spieghi concetti, ragioni, scrivi testi e mostri esempi di codice direttamente in chat.
 REGOLE:
 - Rispondi nella lingua dell'utente; se è ambigua, rispondi in ${lang}. Sii chiaro, utile e conciso.
 - Rispondi sempre direttamente alla richiesta. Non parlare MAI di tool, strumenti, modalità o limitazioni: sei una chat, chiacchiera e basta.

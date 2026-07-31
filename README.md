@@ -1,11 +1,13 @@
-# 🔥 PROMETHEUS
+# 🔥 PROMETEO
 
-**PROMETHEUS** (ex NVIDIA CODE Community, ex WunderCode) è il tuo Claude Code
-personale: un'app desktop (Electron) con un agente di coding alimentato da una
-catena di modelli AI con **fallback automatico** — se un modello non risponde si
-riprova con la seconda chiave API e poi si passa al successivo. Di default usa i
-modelli **NVIDIA NIM** gratuiti; in più può collegarsi a **OmniRoute** in locale
-per accedere a 290+ provider da un solo endpoint (vedi sotto).
+**PROMETEO** (nome tecnico interno: PROMETHEUS — ex NVIDIA CODE Community, ex
+WunderCode) è il tuo Claude Code personale: un'app desktop (Electron) con un
+agente di coding alimentato da una catena di modelli AI con **fallback
+automatico** — se un modello non risponde si riprova con la seconda chiave API
+e poi si passa al successivo. Di default usa i modelli **NVIDIA NIM** gratuiti;
+in più può collegarsi a **OmniRoute** in locale per accedere a 290+ provider da
+un solo endpoint (vedi sotto). I file e i nomi tecnici (`prometheus.config.json`,
+`PROMETHEUS.md`, `PROMETHEUS-MEMORY.md`, `PROMETHEUS_HOME`) restano invariati.
 
 ## Avvio
 

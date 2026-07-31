@@ -14,7 +14,7 @@ async function createWindow() {
     minWidth: 900,
     minHeight: 600,
     backgroundColor: '#121212',
-    title: 'PROMETHEUS',
+    title: 'PROMETEO',
     icon: path.join(__dirname, 'build', 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -42,7 +42,7 @@ ipcMain.handle('pick-folder', async () => {
 });
 
 app.whenReady().then(() => createWindow().catch(err => {
-  dialog.showErrorBox('PROMETHEUS — errore di avvio', String(err && err.message || err));
+  dialog.showErrorBox('PROMETEO — errore di avvio', String(err && err.message || err));
   app.quit();
 }));
 
