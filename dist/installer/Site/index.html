@@ -128,13 +128,6 @@ h1 .g { color: var(--green); }
   transition: border-color .15s, background .15s;
 }
 .btn-ghost:hover { border-color: var(--green); background: #ff5f1f14; }
-.sha { margin-top: 18px; font-family: var(--mono); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.sha code { color: var(--dim); word-break: break-all; }
-.sha button {
-  background: none; border: 1px solid var(--line-hi); color: var(--dim);
-  font-family: var(--mono); font-size: 10.5px; padding: 2px 9px; cursor: pointer;
-}
-.sha button:hover { color: var(--green); border-color: var(--green-dim); }
 
 /* ---- logo mosaico animato ---- */
 .mosaic { display: flex; justify-content: center; }
@@ -342,11 +335,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
           </a>
           <a class="btn-ghost" href="#chiave" data-i18n="ghost">Prima ti serve una chiave →</a>
         </div>
-        <div class="sha">
-          <span>SHA-256</span>
-          <code id="sha-val">B26995F2073EA21296285F201B021A4642CA74D484F091ADB4CBB463ED88D512</code>
-          <button id="sha-copy" type="button" data-i18n="copy">copia</button>
-        </div>
       </div>
       <div class="mosaic" aria-hidden="true">
         <svg viewBox="0 0 100 87"><g stroke="#050505" stroke-width="0.8" stroke-linejoin="round"><polygon points="50,0 37.5,21.65 62.5,21.65" fill="#e8420e"/><polygon points="66,3 78,3 72,13" fill="#ff8a3d"/><polygon points="37.5,21.65 25,43.3 50,43.3" fill="#f04f12"/><polygon points="37.5,21.65 62.5,21.65 50,43.3" fill="#ff6d1f"/><polygon points="62.5,21.65 50,43.3 75,43.3" fill="#d1330f"/><polygon points="25,43.3 12.5,64.95 37.5,64.95" fill="#c62d12"/><polygon points="25,43.3 50,43.3 37.5,64.95" fill="#ff8a3d"/><polygon points="50,43.3 37.5,64.95 62.5,64.95" fill="#ffb648"/><polygon points="50,43.3 75,43.3 62.5,64.95" fill="#ff6d1f"/><polygon points="75,43.3 62.5,64.95 87.5,64.95" fill="#e8420e"/><polygon points="37.5,64.95 25,86.6 50,86.6" fill="#ff9333"/><polygon points="37.5,64.95 62.5,64.95 50,86.6" fill="#ffd166"/><polygon points="62.5,64.95 50,86.6 75,86.6" fill="#ff7a26"/><polygon points="12.5,64.95 0,86.6 25,86.6" fill="#c62d12"/><polygon points="12.5,64.95 37.5,64.95 25,86.6" fill="#e8420e"/><polygon points="62.5,64.95 87.5,64.95 75,86.6" fill="#f04f12"/><polygon points="87.5,64.95 75,86.6 100,86.6" fill="#d1330f"/></g></svg>
@@ -433,7 +421,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
           <a class="go alt" href="PROMETEO-Setup-2.1.0.exe" download data-i18n="s3a">⭳ Scarica ora</a>
         </div>
       </div>
-      <p class="note reveal" data-i18n="note"><b>Nota su Windows SmartScreen:</b> al primo avvio Windows potrebbe mostrare "PC protetto da Windows" perché l'editore non è verificato. Clicca <b>Ulteriori informazioni → Esegui comunque</b>. L'installer è quello ufficiale se l'hash SHA-256 corrisponde a quello pubblicato qui sopra.</p>
+      <p class="note reveal" data-i18n="note"><b>Nota su Windows SmartScreen:</b> al primo avvio Windows potrebbe mostrare "PC protetto da Windows" perché l'editore non è verificato. Clicca <b>Ulteriori informazioni → Esegui comunque</b>.</p>
     </div>
   </section>
 
@@ -508,7 +496,6 @@ const I18N = {
     lead: "Scrive, legge, modifica ed esegue codice sulla tua macchina — come i grandi assistenti AI, ma <b>gratis</b>: alimentato dai modelli <b>NVIDIA NIM</b> con fallback automatico su una catena di 11 modelli. Se uno non risponde, si passa al successivo. Tu non te ne accorgi nemmeno.",
     dlBtn: "⭳ Scarica l'installer",
     ghost: "Prima ti serve una chiave →",
-    copy: "copia", copied: "copiato ✓",
     tickerLabel: "La catena di fallback — 11 modelli, zero interruzioni",
     fKicker: "Cosa sa fare",
     fH2: "Un collega instancabile, dentro una finestra.",
@@ -536,7 +523,7 @@ const I18N = {
     s3t: "Installa e incolla",
     s3p: "Scarica l'installer, avvialo e apri l'app: al primo avvio ti chiede la chiave — cliccala nel banner giallo o in <b>⚙ Impostazioni</b>, incolla e salva. Fatto.",
     s3a: "⭳ Scarica ora",
-    note: '<b>Nota su Windows SmartScreen:</b> al primo avvio Windows potrebbe mostrare "PC protetto da Windows" perché l\'editore non è verificato. Clicca <b>Ulteriori informazioni → Esegui comunque</b>. L\'installer è quello ufficiale se l\'hash SHA-256 corrisponde a quello pubblicato qui sopra.',
+    note: '<b>Nota su Windows SmartScreen:</b> al primo avvio Windows potrebbe mostrare "PC protetto da Windows" perché l\'editore non è verificato. Clicca <b>Ulteriori informazioni → Esegui comunque</b>.',
     tKicker: "Come lavora",
     tH2: "Tu chiedi. Lui fa davvero.",
     tLead: 'Non ti mostra solo il codice: crea i file, li modifica con diff verificabili, esegue i test e ti riassume cosa ha toccato. E se il risultato non ti piace, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
@@ -563,7 +550,6 @@ const I18N = {
     lead: "It writes, reads, edits and runs code on your machine — like the big AI assistants, but <b>free</b>: powered by <b>NVIDIA NIM</b> models with automatic fallback across a chain of 11 models. If one doesn't answer, the next one steps in. You won't even notice.",
     dlBtn: "⭳ Download the installer",
     ghost: "You'll need a key first →",
-    copy: "copy", copied: "copied ✓",
     tickerLabel: "The fallback chain — 11 models, zero interruptions",
     fKicker: "What it can do",
     fH2: "A tireless teammate, inside one window.",
@@ -591,7 +577,7 @@ const I18N = {
     s3t: "Install and paste",
     s3p: "Download the installer, run it and open the app: on first launch it asks for the key — click the yellow banner or <b>⚙ Settings</b>, paste and save. Done.",
     s3a: "⭳ Download now",
-    note: '<b>About Windows SmartScreen:</b> on first run Windows may show "Windows protected your PC" because the publisher is not verified. Click <b>More info → Run anyway</b>. The installer is genuine if its SHA-256 hash matches the one published above.',
+    note: '<b>About Windows SmartScreen:</b> on first run Windows may show "Windows protected your PC" because the publisher is not verified. Click <b>More info → Run anyway</b>.',
     tKicker: "How it works",
     tH2: "You ask. It actually does.",
     tLead: 'It doesn\'t just show you code: it creates files, edits them with verifiable diffs, runs your tests and summarizes what it touched. And if you don\'t like the result, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
@@ -618,7 +604,6 @@ const I18N = {
     lead: "Escribe, lee, modifica y ejecuta código en tu máquina — como los grandes asistentes de IA, pero <b>gratis</b>: impulsado por los modelos <b>NVIDIA NIM</b> con fallback automático sobre una cadena de 11 modelos. Si uno no responde, pasa al siguiente. Ni siquiera lo notas.",
     dlBtn: "⭳ Descarga el instalador",
     ghost: "Primero necesitas una clave →",
-    copy: "copiar", copied: "copiado ✓",
     tickerLabel: "La cadena de fallback — 11 modelos, cero interrupciones",
     fKicker: "Qué sabe hacer",
     fH2: "Un compañero incansable, dentro de una ventana.",
@@ -646,7 +631,7 @@ const I18N = {
     s3t: "Instala y pega",
     s3p: "Descarga el instalador, ejecútalo y abre la app: en el primer arranque te pide la clave — haz clic en el banner amarillo o en <b>⚙ Ajustes</b>, pega y guarda. Listo.",
     s3a: "⭳ Descarga ahora",
-    note: '<b>Nota sobre Windows SmartScreen:</b> en el primer arranque Windows puede mostrar "Windows protegió tu PC" porque el editor no está verificado. Haz clic en <b>Más información → Ejecutar de todas formas</b>. El instalador es el oficial si su hash SHA-256 coincide con el publicado aquí arriba.',
+    note: '<b>Nota sobre Windows SmartScreen:</b> en el primer arranque Windows puede mostrar "Windows protegió tu PC" porque el editor no está verificado. Haz clic en <b>Más información → Ejecutar de todas formas</b>.',
     tKicker: "Cómo trabaja",
     tH2: "Tú pides. Él lo hace de verdad.",
     tLead: 'No te muestra solo el código: crea los archivos, los modifica con diffs verificables, ejecuta los tests y te resume qué ha tocado. Y si el resultado no te convence, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
@@ -673,7 +658,6 @@ const I18N = {
     lead: "Ele escreve, lê, modifica e executa código na sua máquina — como os grandes assistentes de IA, mas <b>de graça</b>: movido pelos modelos <b>NVIDIA NIM</b> com fallback automático em uma cadeia de 11 modelos. Se um não responde, o próximo assume. Você nem percebe.",
     dlBtn: "⭳ Baixe o instalador",
     ghost: "Antes você precisa de uma chave →",
-    copy: "copiar", copied: "copiado ✓",
     tickerLabel: "A cadeia de fallback — 11 modelos, zero interrupções",
     fKicker: "O que ele sabe fazer",
     fH2: "Um colega incansável, dentro de uma janela.",
@@ -701,7 +685,7 @@ const I18N = {
     s3t: "Instale e cole",
     s3p: "Baixe o instalador, execute e abra o app: na primeira vez ele pede a chave — clique no banner amarelo ou em <b>⚙ Configurações</b>, cole e salve. Pronto.",
     s3a: "⭳ Baixe agora",
-    note: '<b>Nota sobre o Windows SmartScreen:</b> na primeira execução o Windows pode mostrar "O Windows protegeu o computador" porque o editor não é verificado. Clique em <b>Mais informações → Executar assim mesmo</b>. O instalador é o oficial se o hash SHA-256 corresponder ao publicado aqui acima.',
+    note: '<b>Nota sobre o Windows SmartScreen:</b> na primeira execução o Windows pode mostrar "O Windows protegeu o computador" porque o editor não é verificado. Clique em <b>Mais informações → Executar assim mesmo</b>.',
     tKicker: "Como ele trabalha",
     tH2: "Você pede. Ele faz de verdade.",
     tLead: 'Ele não mostra só o código: cria os arquivos, modifica com diffs verificáveis, executa os testes e resume o que tocou. E se você não gostar do resultado, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
@@ -728,7 +712,6 @@ const I18N = {
     lead: "Il écrit, lit, modifie et exécute du code sur votre machine — comme les grands assistants IA, mais <b>gratuitement</b> : propulsé par les modèles <b>NVIDIA NIM</b> avec fallback automatique sur une chaîne de 11 modèles. Si l'un ne répond pas, le suivant prend le relais. Vous ne vous en apercevez même pas.",
     dlBtn: "⭳ Télécharger l'installeur",
     ghost: "Il vous faut d'abord une clé →",
-    copy: "copier", copied: "copié ✓",
     tickerLabel: "La chaîne de fallback — 11 modèles, zéro interruption",
     fKicker: "Ce qu'il sait faire",
     fH2: "Un collègue infatigable, dans une seule fenêtre.",
@@ -756,7 +739,7 @@ const I18N = {
     s3t: "Installez et collez",
     s3p: "Téléchargez l'installeur, lancez-le et ouvrez l'application : au premier démarrage, elle vous demande la clé — cliquez sur le bandeau jaune ou sur <b>⚙ Paramètres</b>, collez et enregistrez. C'est fait.",
     s3a: "⭳ Télécharger maintenant",
-    note: '<b>À propos de Windows SmartScreen :</b> au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » car l\'éditeur n\'est pas vérifié. Cliquez sur <b>Informations complémentaires → Exécuter quand même</b>. L\'installeur est authentique si son hash SHA-256 correspond à celui publié ci-dessus.',
+    note: '<b>À propos de Windows SmartScreen :</b> au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » car l\'éditeur n\'est pas vérifié. Cliquez sur <b>Informations complémentaires → Exécuter quand même</b>.',
     tKicker: "Comment il travaille",
     tH2: "Vous demandez. Il le fait vraiment.",
     tLead: 'Il ne se contente pas de montrer du code : il crée les fichiers, les modifie avec des diffs vérifiables, exécute les tests et résume ce qu\'il a touché. Et si le résultat ne vous plaît pas, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
@@ -783,7 +766,6 @@ const I18N = {
     lead: "Er schreibt, liest, ändert und führt Code auf deinem Rechner aus — wie die großen KI-Assistenten, aber <b>kostenlos</b>: angetrieben von <b>NVIDIA NIM</b>-Modellen mit automatischem Fallback über eine Kette aus 11 Modellen. Antwortet einer nicht, übernimmt der nächste. Du merkst es nicht einmal.",
     dlBtn: "⭳ Installer herunterladen",
     ghost: "Du brauchst zuerst einen Key →",
-    copy: "kopieren", copied: "kopiert ✓",
     tickerLabel: "Die Fallback-Kette — 11 Modelle, null Unterbrechungen",
     fKicker: "Was er kann",
     fH2: "Ein unermüdlicher Kollege, in einem Fenster.",
@@ -811,7 +793,7 @@ const I18N = {
     s3t: "Installieren und einfügen",
     s3p: "Lade den Installer herunter, starte ihn und öffne die App: Beim ersten Start fragt sie nach dem Key — klicke auf das gelbe Banner oder auf <b>⚙ Einstellungen</b>, einfügen, speichern. Fertig.",
     s3a: "⭳ Jetzt herunterladen",
-    note: '<b>Hinweis zu Windows SmartScreen:</b> Beim ersten Start kann Windows "Der Computer wurde durch Windows geschützt" anzeigen, weil der Herausgeber nicht verifiziert ist. Klicke auf <b>Weitere Informationen → Trotzdem ausführen</b>. Der Installer ist der offizielle, wenn sein SHA-256-Hash mit dem oben veröffentlichten übereinstimmt.',
+    note: '<b>Hinweis zu Windows SmartScreen:</b> Beim ersten Start kann Windows "Der Computer wurde durch Windows geschützt" anzeigen, weil der Herausgeber nicht verifiziert ist. Klicke auf <b>Weitere Informationen → Trotzdem ausführen</b>.',
     tKicker: "Wie er arbeitet",
     tH2: "Du fragst. Er macht es wirklich.",
     tLead: 'Er zeigt dir nicht nur Code: Er erstellt Dateien, ändert sie mit nachvollziehbaren Diffs, führt die Tests aus und fasst zusammen, was er angefasst hat. Und wenn dir das Ergebnis nicht gefällt: <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
@@ -866,17 +848,6 @@ const io = new IntersectionObserver(entries => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
 }, { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-// ---------- Copia SHA-256 ----------
-const shaBtn = document.getElementById('sha-copy');
-shaBtn.addEventListener('click', async () => {
-  const dict = I18N[lang] || I18N.it;
-  try {
-    await navigator.clipboard.writeText(document.getElementById('sha-val').textContent.trim());
-    shaBtn.textContent = dict.copied || I18N.it.copied;
-  } catch { shaBtn.textContent = '…'; }
-  setTimeout(() => { shaBtn.textContent = dict.copy || I18N.it.copy; }, 2000);
-});
 </script>
 </body>
 </html>
