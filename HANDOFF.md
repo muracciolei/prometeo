@@ -39,7 +39,7 @@ Tutto il repo (v. commit `ab0a148`): `main.js`, `preload.js`, `package.json`, `A
 ## Stato attuale
 
 - ✅ Tutto verde: **108 test**, server 4859 verificato dopo web_fetch/update_plan/MCP (pannello Piano, sezione Server MCP in ⚙, i18n ok, console pulita), landing 4870 verificata.
-- ℹ Il client MCP non è ancora stato provato con un server MCP REALE (solo le fixture dei test): primo collaudo suggerito con `npx -y @modelcontextprotocol/server-everything` o il server filesystem ufficiale.
+- ✅ Client MCP **collaudato con un server reale**: `@modelcontextprotocol/server-filesystem` (ufficiale Anthropic) via npx — handshake in 1,7s, 14 tool scoperti, list/read/write verificati su disco. Il collaudo ha scovato e corretto un bug vero: quotare il comando nudo (`"npx"`) rompe `%~dp0` dentro npx.cmd → MODULE_NOT_FOUND; ora il comando nudo resta nudo (solo gli argomenti sono quotati).
 - 🧹 Micro-pulizia rimandata: il worktree `.claude/worktrees/wonderful-moore-9502e2` (sessione memoria, ormai fusa) non si lascia cancellare — un processo tiene un handle sulla cartella. Dopo un riavvio: `git worktree remove .claude/worktrees/wonderful-moore-9502e2` e `git branch -d claude/wonderful-moore-9502e2`. Innocuo nel frattempo.
 - ⚠ L'exe packaged NON è stato smoke-testato con doppio clic (solo il server dev): al primo avvio verificare `/api/health` → `{"ok":true,"app":"PROMETHEUS"}` e la migrazione config accanto all'exe.
 - ⚠ OmniRoute non è installato sulla macchina (rilevamento testato solo nel caso negativo). Caso positivo: `npm i -g omniroute`, `omniroute`, poi ⚙ → 🔥 OmniRoute locale → Salva.

@@ -80,7 +80,11 @@ function prepareSpawn(command, args) {
   const shell = process.platform === 'win32' && (/\.(cmd|bat)$/i.test(cmd) || !/[\\/]/.test(cmd));
   if (shell) {
     list = list.map(a => '"' + a.replace(/"/g, '""') + '"');
-    if (!/^".*"$/.test(cmd)) cmd = '"' + cmd.replace(/"/g, '""') + '"';
+    // Il comando NUDO resta nudo: quotarlo ("npx") rompe %~dp0 dentro npx.cmd,
+    // che risolverebbe i propri moduli rispetto alla cwd invece che alla sua
+    // cartella (verificato sul collaudo reale: MODULE_NOT_FOUND). Si quota
+    // solo se contiene spazi — il caso path-a-.cmd-con-spazi già dichiarato fragile.
+    if (/\s/.test(cmd) && !/^".*"$/.test(cmd)) cmd = '"' + cmd + '"';
   }
   return { cmd, args: list, shell };
 }

@@ -115,6 +115,7 @@ test('prepareSpawn: bare/.cmd → shell con argomenti quotati; path a exe → di
   if (process.platform !== 'win32') return; // euristica solo per Windows
   const bare = prepareSpawn('npx', ['-y', '@scope/pkg', 'C:\\dati\\R&D\\prog', 'ha "apici" dentro']);
   assert.strictEqual(bare.shell, true);
+  assert.strictEqual(bare.cmd, 'npx');                              // MAI quotare il comando nudo: rompe %~dp0 nel .cmd
   assert.strictEqual(bare.args[2], '"C:\\dati\\R&D\\prog"');        // & neutralizzato dagli apici
   assert.strictEqual(bare.args[3], '"ha ""apici"" dentro"');        // apici interni raddoppiati
   const exe = prepareSpawn('C:\\Program Files\\nodejs\\node.exe', ['a b', 'c&d']);
