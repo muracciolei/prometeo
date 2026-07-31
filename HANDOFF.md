@@ -1,6 +1,6 @@
 # Handoff — PROMETHEUS
 
-> Documento di passaggio consegne. Aggiornato al **31/07/2026 (notte)**, dopo: rebranding PROMETHEUS, integrazione OmniRoute, markitdown, licenza MIT, contesto+skills+/audit, import delle skills ufficiali Anthropic e **memoria di progetto** (merge della sessione parallela). Sostituisce l'handoff del 30/07 (era "NVIDIA CODE Community"; copia nel backup pre-rebrand).
+> Documento di passaggio consegne. Aggiornato al **31/07/2026 (notte fonda)**, dopo: rebranding PROMETHEUS, OmniRoute, markitdown, licenza MIT, contesto+skills+/audit, skills Anthropic, memoria di progetto, **evoluzione harness** (web_fetch + piano visibile, client MCP collaudato su server reale, processi in background + subagente esploratore), logo a piramide piena e **rebrand visibile in "PROMETEO"**. Sostituisce l'handoff del 30/07 (era "NVIDIA CODE Community"; copia nel backup pre-rebrand).
 
 ## Obiettivo
 
@@ -8,7 +8,7 @@
 
 ## Stato git (31/07 sera)
 
-- Repository **inizializzato su `main`**, 10 commit da `ab0a148` (iniziale: rebrand + OmniRoute + markitdown) a `be77ebc` (merge memoria di progetto); in mezzo: licenza MIT (`689a612`), contesto+skills+/audit (`8cc5070`), import skills Anthropic (`ef6f6fc`), CLAUDE.md (`d991a66`), handoff (`0b8944b`), memoria (`e024fb1`). **Nessun remote configurato: il push NON è stato fatto**, per scelta esplicita dell'utente.
+- Repository **inizializzato su `main`**, ~18 commit da `ab0a148` (iniziale: rebrand + OmniRoute + markitdown) in avanti; tappe principali: licenza MIT (`689a612`), contesto+skills+/audit (`8cc5070`), skills Anthropic (`ef6f6fc`), merge memoria (`be77ebc`), web_fetch+update_plan (`f8b6662`), client MCP (`1925a8c`) + collaudo reale (`8c4ba12`), logo piramide + shortcut PROMETEO (`ea16c7f`), rebrand visibile PROMETEO (`a7cf1e0`), harness 2 background+esploratore (`3a3bfac`). **Nessun remote configurato: il push NON è stato fatto**, per scelta esplicita dell'utente.
 - `.gitignore` blinda i segreti: `nvapi*`, tutte e tre le config (`prometheus`/`nvidiacode`/`wundercode.config.json`), `sessions/`, `node_modules/`, `dist/` — unica eccezione re-inclusa: `dist/installer/Site/index.html` (sorgente della landing, vive solo lì). Contenuti staged scansionati con pattern da chiave reale: puliti.
 - `.gitattributes`: LF nel repo (`* text=auto`), `.bat` in CRLF, ico/png/exe binari.
 - **Licenza MIT** (commit `689a612`, © 2026 Wunder Software): file `LICENSE`, campo `license` in package.json, sezione nel README. Il progetto è dichiaratamente open source: quando l'utente deciderà di pubblicare, `gh repo create PROMETHEUS --public --source . --push` (o `--private` se preferisce partire riservato).
@@ -40,7 +40,7 @@ Tutto il repo (v. commit `ab0a148`): `main.js`, `preload.js`, `package.json`, `A
 
 ## Stato attuale
 
-- ✅ Tutto verde: **108 test**, server 4859 verificato dopo web_fetch/update_plan/MCP (pannello Piano, sezione Server MCP in ⚙, i18n ok, console pulita), landing 4870 verificata.
+- ✅ Tutto verde: **119 test**, server 4859 verificato dopo ogni incremento (pannello Piano, sezione Server MCP in ⚙, titolo/brand PROMETEO, i18n ok, console pulita), landing 4870 verificata (brand PROMETEO, resta solo il nome file dell'exe attuale fino alla prossima build).
 - ✅ Client MCP **collaudato con un server reale**: `@modelcontextprotocol/server-filesystem` (ufficiale Anthropic) via npx — handshake in 1,7s, 14 tool scoperti, list/read/write verificati su disco. Il collaudo ha scovato e corretto un bug vero: quotare il comando nudo (`"npx"`) rompe `%~dp0` dentro npx.cmd → MODULE_NOT_FOUND; ora il comando nudo resta nudo (solo gli argomenti sono quotati).
 - 🧹 Micro-pulizia rimandata: il worktree `.claude/worktrees/wonderful-moore-9502e2` (sessione memoria, ormai fusa) non si lascia cancellare — un processo tiene un handle sulla cartella. Dopo un riavvio: `git worktree remove .claude/worktrees/wonderful-moore-9502e2` e `git branch -d claude/wonderful-moore-9502e2`. Innocuo nel frattempo.
 - ⚠ L'exe packaged NON è stato smoke-testato con doppio clic (solo il server dev): al primo avvio verificare `/api/health` → `{"ok":true,"app":"PROMETHEUS"}` e la migrazione config accanto all'exe.
@@ -49,7 +49,7 @@ Tutto il repo (v. commit `ab0a148`): `main.js`, `preload.js`, `package.json`, `A
 
 ## Prossimi passi suggeriti
 
-1. Ricompilare exe + installer (ora indietro di: markitdown, contesto+skills+/audit, 10 skills Apache, memoria di progetto, web_fetch+update_plan, client MCP) e riallineare la landing (SHA-256 + dimensione + copia exe in `Site/`).
+1. Ricompilare exe + installer — ora indietro di OTTO incrementi: markitdown, contesto+skills+/audit, 10 skills Apache, memoria di progetto, web_fetch+update_plan, client MCP, logo piramide + brand PROMETEO, background+esploratore. Ne esce la 2.1.0 "PROMETEO" (`PROMETEO-Setup-*.exe`); poi riallineare la landing (SHA-256 + dimensione + copia exe in `Site/`).
 2. Push su GitHub quando l'utente lo chiede (`gh repo create PROMETHEUS --public --source . --push`) — licenza MIT già a posto.
 3. Smoke test del packaged exe e dell'installer su macchina pulita (SmartScreen, banner chiavi, migrazione config).
 4. Test end-to-end con OmniRoute acceso, markitdown installato, una skill vera (es. chiedere un .docx → deve leggere skills/docx/SKILL.md) e la memoria (lavorare qualche turno in un workspace → deve nascere PROMETHEUS-MEMORY.md).
