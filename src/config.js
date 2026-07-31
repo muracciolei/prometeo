@@ -25,6 +25,16 @@ const DATA_ROOT = resolveDataRoot();
 const CONFIG_NAME = 'prometheus.config.json';
 const LEGACY_CONFIG_NAMES = ['nvidiacode.config.json', 'wundercode.config.json'];
 
+const LINGUE = ['en', 'it', 'es', 'pt', 'fr', 'de'];
+
+// Lingua di partenza dal locale di sistema (it-IT -> it); fuori dalle sei, inglese.
+function linguaDiSistema() {
+  let loc = '';
+  try { loc = Intl.DateTimeFormat().resolvedOptions().locale || ''; } catch { /* ICU ridotto */ }
+  const due = loc.slice(0, 2).toLowerCase();
+  return LINGUE.includes(due) ? due : 'en';
+}
+
 function readUserConfig() {
   for (const name of [CONFIG_NAME, ...LEGACY_CONFIG_NAMES]) {
     try { return JSON.parse(fs.readFileSync(path.join(DATA_ROOT, name), 'utf8')); }
@@ -60,7 +70,7 @@ const DEFAULTS = {
     'deepseek-ai/deepseek-v4-pro'
   ],
   permissionMode: 'auto',      // 'auto' = esegue i tool senza chiedere; 'ask' = conferma ogni volta
-  language: 'it',              // lingua UI: en | it | es | pt | fr | de
+  language: linguaDiSistema(), // lingua UI: en | it | es | pt | fr | de (dal locale di sistema, altrimenti en)
   showApiErrors: false,        // false = niente chip di fallback/retry in chat (per sviluppatori: true)
   projectMemory: true,         // memoria per workspace: distilla i fatti durevoli in PROMETHEUS-MEMORY.md
   contextWindow: 500000,       // massimo della barra di contesto (token, stima)
@@ -131,7 +141,7 @@ function loadConfig() {
   const cfg = { ...DEFAULTS, ...user };
   if (!Array.isArray(cfg.models) || cfg.models.length === 0) cfg.models = DEFAULTS.models;
   if (cfg.permissionMode !== 'ask') cfg.permissionMode = 'auto';
-  if (!['en', 'it', 'es', 'pt', 'fr', 'de'].includes(cfg.language)) cfg.language = 'it';
+  if (!LINGUE.includes(cfg.language)) cfg.language = DEFAULTS.language;
   cfg.showApiErrors = cfg.showApiErrors === true;
   cfg.projectMemory = cfg.projectMemory !== false; // attiva salvo opt-out esplicito
   if (!cfg.mcpServers || typeof cfg.mcpServers !== 'object' || Array.isArray(cfg.mcpServers)) cfg.mcpServers = {};
