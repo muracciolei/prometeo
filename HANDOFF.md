@@ -11,7 +11,7 @@
 - Repository **inizializzato su `main`**, commit iniziale **`ab0a148`** (32 file, 11.561 righe) — include rebrand, OmniRoute e markitdown. **Nessun remote configurato: il push NON è stato fatto**, per scelta esplicita dell'utente.
 - `.gitignore` blinda i segreti: `nvapi*`, tutte e tre le config (`prometheus`/`nvidiacode`/`wundercode.config.json`), `sessions/`, `node_modules/`, `dist/` — unica eccezione re-inclusa: `dist/installer/Site/index.html` (sorgente della landing, vive solo lì). Contenuti staged scansionati con pattern da chiave reale: puliti.
 - `.gitattributes`: LF nel repo (`* text=auto`), `.bat` in CRLF, ico/png/exe binari.
-- Quando l'utente deciderà di pubblicare: `gh repo create PROMETHEUS --private --source . --push`. Prima di un repo PUBBLICO decidere la **LICENSE** (assente, scelta dell'utente).
+- **Licenza MIT** (commit `689a612`, © 2026 Wunder Software): file `LICENSE`, campo `license` in package.json, sezione nel README. Il progetto è dichiaratamente open source: quando l'utente deciderà di pubblicare, `gh repo create PROMETHEUS --public --source . --push` (o `--private` se preferisce partire riservato).
 
 ## Cosa è stato fatto (sessione 31/07)
 
@@ -38,7 +38,7 @@ Tutto il repo (v. commit `ab0a148`): `main.js`, `preload.js`, `package.json`, `A
 
 ## Prossimi passi suggeriti
 
-1. Push su GitHub quando l'utente lo chiede (`gh repo create PROMETHEUS --private --source . --push`); prima di un repo pubblico: LICENSE.
+1. Push su GitHub quando l'utente lo chiede (`gh repo create PROMETHEUS --public --source . --push`) — licenza MIT già a posto.
 2. Ricompilare exe + installer con markitdown incluso e riallineare la landing (SHA-256 + dimensione + copia exe in `Site/`).
 3. Smoke test del packaged exe e dell'installer su macchina pulita (SmartScreen, banner chiavi, migrazione config).
 4. Test end-to-end con OmniRoute acceso e con markitdown installato.
