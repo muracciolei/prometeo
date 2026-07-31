@@ -208,3 +208,14 @@ barra laterale. La cartella di lavoro si cambia dal pulsante in basso a sinistra
 - glm-5.2: si blocca senza rispondere → saltato dopo 30s.
 - kimi-k2.6: 404 con entrambe le chiavi.
 - qwen3-next-80b: non presente nel catalogo di integrate.api.nvidia.com.
+
+## 📜 Licenza
+
+PROMETHEUS è **open source con licenza [MIT](LICENSE)** (© 2026 Wunder Software):
+puoi usarlo, modificarlo e ridistribuirlo liberamente, anche a scopo commerciale,
+mantenendo la nota di copyright. Le tue chiavi API restano tue: non sono mai
+incluse né nell'installer né nel repository.
+
+Progetto indipendente: non affiliato a NVIDIA Corporation né agli autori dei
+progetti terzi citati (OmniRoute, markitdown), tutti usati come servizi esterni
+con licenze permissive.

@@ -3,6 +3,7 @@
   "version": "2.0.0",
   "description": "PROMETHEUS — agente di coding desktop stile Claude Code, multi-modello con fallback automatico (NVIDIA NIM di default, gateway OmniRoute opzionale)",
   "author": "Wunder Software",
+  "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
