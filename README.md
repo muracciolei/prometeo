@@ -9,15 +9,24 @@ free **NVIDIA NIM** models; on top of that it can connect to a local
 and technical names (`prometheus.config.json`, `PROMETHEUS.md`,
 `PROMETHEUS-MEMORY.md`, `PROMETHEUS_HOME`) are unchanged.
 
-## Running it
+## ⭳ Download
 
-Double-click **`dist\PROMETHEUS-win32-x64\PROMETHEUS.exe`**
-(or `Avvia PROMETEO.bat`, which launches the same exe).
+### **[Download PROMETEO for Windows →](https://github.com/muracciolei/prometeo/releases/latest)**
 
-For development: `npm start` (Electron from source) or `npm run server` +
-browser at http://localhost:4859. To rebuild the exe after a change:
-`npm run build`, then copy `nvapi`, `nvapi2` and `prometheus.config.json` next
-to the exe. `npm test` runs the automated test suite.
+Grab `PROMETEO-Setup-2.1.0.exe` from the latest release, double-click it, done.
+It installs for the current user, adds desktop and Start-menu shortcuts, and
+uninstalls from Windows settings like any other app. Windows 10/11, 64-bit.
+
+On first launch Windows may show "Windows protected your PC" because the
+publisher isn't verified — click **More info → Run anyway**. Then the app asks
+for an NVIDIA API key, free at [build.nvidia.com](https://build.nvidia.com/).
+
+## Running from source
+
+`npm start` (Electron from source) or `npm run server` + browser at
+http://localhost:4859. To rebuild the exe after a change: `npm run build`, then
+copy `nvapi`, `nvapi2` and `prometheus.config.json` next to the exe.
+`npm test` runs the automated test suite.
 
 ## 📦 Installer (to share the app)
 
