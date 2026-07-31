@@ -842,7 +842,7 @@
   }
 
   // ---------- Comandi slash ----------
-  const SLASH_COMMANDS = ['init', 'compact', 'handoff', 'revert'];
+  const SLASH_COMMANDS = ['init', 'audit', 'compact', 'handoff', 'revert'];
   const slashMenu = $('#slash-menu');
 
   // In Home (solo chat) l'unico comando sensato è /compact: niente workspace né tool.

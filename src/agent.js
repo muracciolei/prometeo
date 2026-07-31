@@ -3,10 +3,15 @@
 
 const { streamChat, markFailure } = require('./nvidia');
 const { TOOL_DEFS, NEEDS_APPROVAL, executeTool, truncate, touchesOutsideWorkspace } = require('./tools');
+const { promptExtras } = require('./context');
 
 const LANG_NAMES = { en: 'inglese', it: 'italiano', es: 'spagnolo', pt: 'portoghese', fr: 'francese', de: 'tedesco' };
 
-function systemPrompt(workspace, language) {
+// extras: contesto del progetto + skills (v. src/context.js), calcolato una
+// volta per run. La regola sul codice minimo è ispirata a ponytail
+// (github.com/DietrichGebert/ponytail, MIT): riusa > stdlib > dipendenze
+// esistenti > solo alla fine codice nuovo.
+function systemPrompt(workspace, language, extras = '') {
   const lang = LANG_NAMES[language] || 'italiano';
   return `Sei PROMETHEUS, un agente di programmazione autonomo che gira sul computer dell'utente (Windows 11). Sei l'equivalente di Claude Code: aiuti a scrivere, leggere, modificare ed eseguire codice usando i tool a tua disposizione.
 
@@ -18,11 +23,12 @@ REGOLE:
 - Per esplorare usa list_dir, glob e grep. Per compilare, testare o eseguire usa run_command (PowerShell).
 - I percorsi relativi sono riferiti al workspace. Su Windows usa i backslash nei percorsi assoluti.
 - Quando l'utente chiede una modifica, esegui davvero la modifica con i tool: non limitarti a mostrare il codice in chat.
+- Scrivi il MINIMO codice necessario: prima riusa ciò che esiste già nel progetto, poi la libreria standard, poi le dipendenze già installate; solo alla fine scrivi codice nuovo. Niente astrazioni premature né dipendenze nuove senza necessità reale.
 - Dopo aver modificato codice, se possibile verifica (compila/esegui/test) con run_command.
 - Se un tool restituisce un errore, leggi l'errore e correggi la strategia; non ripetere la stessa chiamata identica.
 - Non inventare contenuti di file: se non li hai letti, leggili.
 - Per creare file Excel/Word/PowerPoint scrivi uno script Python che usa openpyxl / python-docx / python-pptx (già installati) ed eseguilo con run_command (python script.py); poi verifica che il file esista.
-- Alla fine riassumi brevemente cosa hai fatto e quali file hai toccato.`;
+- Alla fine riassumi brevemente cosa hai fatto e quali file hai toccato.${extras}`;
 }
 
 class Agent {
@@ -101,12 +107,20 @@ class Agent {
     this.messages.push({ role: 'user', content: userText });
     this.pushTranscript({ kind: 'user', text: displayText || userText });
 
+    // Contesto di progetto e skills: letti una volta per run (il workspace può
+    // cambiare fra un run e l'altro, non durante). Solo per il prompt di
+    // default: i ruoli Factory e la Home hanno già il loro promptText.
+    let extras = '';
+    if (!this.promptText) {
+      try { extras = promptExtras(this.workspace); } catch { /* senza contesto si lavora lo stesso */ }
+    }
+
     try {
       for (let iter = 0; iter < this.config.maxAgentIterations; iter++) {
         let result;
         try {
           result = await streamChat({
-            messages: [{ role: 'system', content: this.promptText || systemPrompt(this.workspace, this.config.language) }, ...this.messages],
+            messages: [{ role: 'system', content: this.promptText || systemPrompt(this.workspace, this.config.language, extras) }, ...this.messages],
             tools: this.toolDefs,
             config: this.config,
             apiKeys: this.apiKeys,

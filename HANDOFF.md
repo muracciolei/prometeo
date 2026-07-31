@@ -25,6 +25,8 @@
 8. **Test**: 42 verdi (`npm test`). UI verificata su 4859: titolo/logo/accent/pannello ⚙/preset OmniRoute (caso "non rilevato")/sessione legacy caricata.
 9. **Backup pre-rebrand**: `C:\Wundev\PROMETHEUS_BACKUP_PRE_REBRAND\` (sorgenti senza node_modules/dist). La vecchia release 1.0.0 in `dist/` è stata lasciata come rete di sicurezza.
 
+10. **Contesto, Skills, /audit e regola ponytail** (sviluppo post-rebrand, stessa giornata): nuovo `src/context.js` — il system prompt dell'agente carica automaticamente il file di contesto del workspace (`PROMETHEUS.md` → legacy → `CLAUDE.md`, tetto 8k) e il catalogo delle skills (cartelle con `SKILL.md`, formato compatibile anthropics/skills, cercate in `DATA_ROOT/skills` poi `APP_ROOT/skills`, l'utente vince sui nomi). Skills di serie: `report-excel`, `landing-page` (+ `skills/README.md`). Nuovo comando `/audit` (revisione sicurezza in sola lettura, report per gravità — ispirato a claude-code-security-review) nel menu slash con i18n ×6. Regola "minimo codice necessario" (da ponytail, MIT) nel system prompt. 11 test nuovi in `test/context.test.js` (suite a 53). Ruoli Factory e Home NON ricevono gli extras (hanno il loro promptText) — estensione futura possibile.
+
 ## File toccati
 
 Tutto il repo (v. commit `ab0a148`): `main.js`, `preload.js`, `package.json`, `Avvia PROMETHEUS.bat`, `src/*` (config, server, sessions, agent, factory, tools, nvidia), `ui/*` (index, app, style, i18n), `build/icon.ico` + `build/gen-icon.js` (nuovo), `test/*` (config aggiornati, `config-legacy-home-nvidiacode.test.js` nuovo, test markitdown in tools.test.js), `README.md`, `CLAUDE.md`, `PROMETHEUS.md` (nuovo, ex NVIDIACODE.md), `HANDOFF.md`, `dist/installer/Site/index.html`, `.gitignore`, `.gitattributes`, `.claude/launch.json`.

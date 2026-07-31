@@ -130,9 +130,35 @@ conversazione viene riassunta automaticamente e il contesto riparte leggero.
 Digita `/` nella casella per il menù:
 - **/init** — esplora il workspace e crea/aggiorna `PROMETHEUS.md` (panoramica,
   struttura, comandi, convenzioni) come contesto per le sessioni future.
+- **/audit** — revisione di sicurezza del workspace in **sola lettura**: mappa
+  la superficie d'attacco, cerca le classi di vulnerabilità dello stack
+  (injection, XSS, segreti nel codice, eval, CORS/CSP…), verifica ogni sospetto
+  sul codice vero e produce un report ordinato per gravità con file:riga.
 - **/compact** — compatta subito la conversazione in un riepilogo denso.
 - **/handoff** — genera `HANDOFF.md` nel workspace: documento di passaggio
   consegne (obiettivo, cosa è stato fatto, file toccati, prossimi passi).
+
+## 🧠 Contesto di progetto e Skills
+
+Due meccanismi rendono l'agente più bravo **senza** che tu debba spiegare nulla:
+
+- **Contesto auto-caricato**: se nel workspace c'è un `PROMETHEUS.md` (generato
+  da `/init`; valgono anche i vecchi `NVIDIACODE.md`/`WUNDERCODE.md` o un
+  `CLAUDE.md`), viene iniettato automaticamente nel prompt di sistema a ogni
+  richiesta — l'agente conosce convenzioni, comandi e struttura del progetto
+  da subito, come Claude Code col suo CLAUDE.md.
+- **Skills**: la cartella `skills/` contiene guide operative (una cartella con
+  `SKILL.md` ciascuna, formato compatibile con
+  [anthropics/skills](https://github.com/anthropics/skills)). L'agente vede
+  l'elenco (nome + descrizione) e legge la skill giusta quando il compito
+  corrisponde. Di serie: `report-excel` e `landing-page`. Aggiungi le tue in
+  `skills/` accanto all'exe (o scaricale dal repository di Anthropic) — a
+  parità di nome vince la tua. Dettagli in `skills/README.md`.
+
+Il prompt di sistema segue inoltre la filosofia
+[ponytail](https://github.com/DietrichGebert/ponytail) (MIT): il minimo codice
+necessario — riusa l'esistente, poi la libreria standard, poi le dipendenze già
+installate, e solo alla fine codice nuovo.
 
 ## ⚙ Impostazioni
 

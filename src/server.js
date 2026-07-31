@@ -20,6 +20,16 @@ const INIT_PROMPT = `Esplora il workspace (list_dir sulla radice, glob per i fil
 - Convenzioni e note utili per lavorarci
 Sii conciso e concreto: il file serve come contesto per le sessioni future.`;
 
+// Revisione di sicurezza in sola lettura, ispirata alla metodologia di
+// anthropics/claude-code-security-review: mappa la superficie, cerca per
+// classi di vulnerabilità, verifica sul codice, report ordinato per gravità.
+const AUDIT_PROMPT = `Esegui una revisione di sicurezza del progetto nel workspace, in SOLA LETTURA: non creare, modificare o eseguire nulla che cambi lo stato (usa solo read_file, list_dir, glob e grep).
+Procedi così:
+1) Mappa la superficie d'attacco: entry point, input esterni (rete, file, argomenti, form), gestione di segreti e configurazioni.
+2) Cerca le classi di vulnerabilità rilevanti per lo stack del progetto: injection (SQL/comandi/path traversal), XSS e sanificazione dell'HTML, SSRF, deserializzazione non sicura, segreti hardcoded o finiti nei log, permessi troppo larghi, dipendenze rischiose, CSRF/CORS/CSP, eval o exec dinamici.
+3) Verifica OGNI sospetto leggendo il codice vero: niente allarmi teorici — cita file e riga.
+Alla fine produci un report in Markdown con: riepilogo (2-3 righe), tabella dei problemi ordinati per gravità (Critica/Alta/Media/Bassa) con file:riga, impatto concreto di ciascuno e correzione consigliata. Se non trovi problemi reali, dillo chiaramente ed elenca cosa hai controllato.`;
+
 const COMPACT_PROMPT = `Sei un compressore di contesto. Riassumi la conversazione seguente in un riepilogo denso e fattuale, nella lingua della conversazione: obiettivi dell'utente, decisioni prese, file creati/modificati (con percorsi), stato attuale del lavoro, prossimi passi, preferenze espresse dall'utente. Niente premesse né conclusioni: solo il riepilogo. Massimo 800 parole.`;
 
 const HANDOFF_PROMPT = `Scrivi un documento di passaggio consegne (handoff) in Markdown, nella lingua della conversazione, per un altro sviluppatore o agente che continuerà il lavoro da zero. Struttura:
@@ -305,6 +315,10 @@ function createServer() {
             try {
               if (name === 'init') {
                 await agent.run(INIT_PROMPT, '/init');
+                send({ type: 'health', health: healthSnapshot(config.models) });
+                try { await maybeAutoCompact(); } catch { /* segnalato altrove */ }
+              } else if (name === 'audit') {
+                await agent.run(AUDIT_PROMPT, '/audit');
                 send({ type: 'health', health: healthSnapshot(config.models) });
                 try { await maybeAutoCompact(); } catch { /* segnalato altrove */ }
               } else if (name === 'compact') {
