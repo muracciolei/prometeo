@@ -384,6 +384,15 @@ body {
 .plan-step.done .plan-text { text-decoration: line-through; color: var(--text-dim); }
 body.area-home #plan-panel { display: none; }
 
+/* Sezione Server MCP nel pannello ⚙ */
+.mcp-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; font-size: 12.5px; }
+.mcp-dot { color: var(--text-faint); font-size: 10px; }
+.mcp-dot.ok { color: var(--ok); }
+.mcp-dot.err { color: var(--err); }
+.mcp-name { font-weight: 600; }
+.mcp-info { color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcp-info.err { color: var(--err); }
+
 /* Barra della finestra di contesto */
 /* Banner "manca la chiave API": visibile solo quando apiKeyCount è 0 */
 #key-banner {

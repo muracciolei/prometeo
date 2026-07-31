@@ -269,7 +269,7 @@
     const a = ensureAssistant();
     const card = el('div', 'tool-card');
     const head = el('div', 'tool-head');
-    head.appendChild(el('span', 't-icon', TOOL_ICONS[name] || '⚙️'));
+    head.appendChild(el('span', 't-icon', TOOL_ICONS[name] || (name.startsWith('mcp_') ? '🔌' : '⚙️')));
     head.appendChild(el('span', 't-name', name));
     head.appendChild(el('span', 't-arg', toolArgSummary(name, args)));
     const stateEl = el('span', 't-state run', t('toolRun'));
@@ -1040,6 +1040,8 @@
     $('#s-lang-label').textContent = t('sLang');
     $('#s-mem-label').textContent = t('sMemLabel');
     $('#s-mem-help').textContent = t('sMemHelp');
+    $('#s-mcp-label').textContent = t('sMcpLabel');
+    $('#s-mcp-help').textContent = t('sMcpHelp');
     $('#s-apierr-label').textContent = t('sApiErrLabel');
     $('#s-apierr-help').textContent = t('sApiErrHelp');
     $('#s-endpoint-label').textContent = t('sEndpoint');
@@ -1059,6 +1061,34 @@
     $('#s-cancel').textContent = t('sCancel');
   }
 
+  // Sezione Server MCP del pannello ⚙ (sola lettura: si configurano nel file
+  // di config). Nomi ed errori sono testo esterno → solo textContent.
+  function renderMcpList(mcp) {
+    const box = $('#s-mcp-list');
+    box.innerHTML = '';
+    const configured = (mcp && mcp.configured) || [];
+    const status = new Map(((mcp && mcp.status) || []).map(s => [s.name, s]));
+    if (!configured.length) {
+      box.appendChild(el('div', 's-help', t('sMcpNone')));
+      return;
+    }
+    for (const name of configured) {
+      const st = status.get(name);
+      const row = el('div', 'mcp-row');
+      const stato = st ? st.status : 'spento';
+      row.appendChild(el('span', 'mcp-dot ' + (stato === 'attivo' ? 'ok' : stato === 'errore' ? 'err' : ''), '●'));
+      row.appendChild(el('span', 'mcp-name', name));
+      if (stato === 'attivo') row.appendChild(el('span', 'mcp-info', t('mcpTools', st.tools)));
+      else if (st && st.error) {
+        const e = el('span', 'mcp-info err', st.error.slice(0, 120));
+        e.title = st.error;
+        row.appendChild(e);
+      }
+      else row.appendChild(el('span', 'mcp-info', stato === 'avvio' ? t('mcpStStarting') : t('mcpStOff')));
+      box.appendChild(row);
+    }
+  }
+
   function openSettings(msg) {
     draft.apiKeys = [...(msg.apiKeys || [])];
     draft.models = [...(msg.models || [])];
@@ -1069,6 +1099,7 @@
     if (msg.defaults) sDefaults = msg.defaults;
     $('#s-apierr').checked = draft.showApiErrors;
     $('#s-mem').checked = draft.projectMemory;
+    renderMcpList(msg.mcp);
     $('#s-baseurl').value = draft.baseUrl;
     const omniStatus = $('#s-omni-status');
     omniStatus.classList.add('hidden');

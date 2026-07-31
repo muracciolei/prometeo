@@ -70,7 +70,10 @@ const DEFAULTS = {
   maxTokens: 8192,
   maxAgentIterations: 40,
   workspace: 'C:\\Wundev',
-  port: 4859
+  port: 4859,
+  // Server MCP esterni (client stdio in src/mcp.js). Stesso formato di Claude
+  // Desktop: { "nome": { "command": "npx", "args": ["-y", "@pacchetto"], "env": {} } }
+  mcpServers: {}
 };
 
 function tryRead(p) {
@@ -131,6 +134,7 @@ function loadConfig() {
   if (!['en', 'it', 'es', 'pt', 'fr', 'de'].includes(cfg.language)) cfg.language = 'it';
   cfg.showApiErrors = cfg.showApiErrors === true;
   cfg.projectMemory = cfg.projectMemory !== false; // attiva salvo opt-out esplicito
+  if (!cfg.mcpServers || typeof cfg.mcpServers !== 'object' || Array.isArray(cfg.mcpServers)) cfg.mcpServers = {};
   return cfg;
 }
 

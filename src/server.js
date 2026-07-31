@@ -54,6 +54,7 @@ REGOLE:
 }
 const { newSessionId, saveSession, loadSession, listSessions, deleteSession } = require('./sessions');
 const { loadProjectMemory, memoryPrompt, cleanMemoryOutput, sliceForMemory, saveProjectMemory } = require('./memory');
+const { mcpStatus } = require('./mcp');
 
 // Memoria di progetto: distilla solo quando si sono accumulati abbastanza
 // messaggi nuovi (una chiamata API a ogni turno sarebbe uno spreco).
@@ -463,6 +464,11 @@ function createServer() {
               language: config.language || 'it',
               showApiErrors: config.showApiErrors === true,
               projectMemory: config.projectMemory !== false,
+              // Server MCP: dichiarati in config + stato vivo delle connessioni.
+              mcp: {
+                configured: Object.keys(config.mcpServers || {}),
+                status: mcpStatus()
+              },
               // Default di fabbrica: servono ai pulsanti preset del pannello ⚙
               // (ripristino NVIDIA NIM) senza duplicare la catena lato UI.
               defaults: { baseUrl: DEFAULTS.baseUrl, models: [...DEFAULTS.models] }

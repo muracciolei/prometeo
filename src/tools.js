@@ -7,10 +7,17 @@ const fsp = fs.promises;
 const path = require('path');
 const { spawn } = require('child_process');
 const { DATA_ROOT } = require('./config');
+const { callMcpTool, isMcpTool } = require('./mcp');
 
 // web_fetch è in lista perché la rete è un canale di uscita: un URL può
 // trasportare dati (query string). In modalità auto resta libero come gli altri.
 const NEEDS_APPROVAL = new Set(['write_file', 'edit_file', 'run_command', 'web_fetch']);
+
+// I tool MCP sono codice esterno con capacità arbitrarie: in modalità 'ask'
+// chiedono il permesso come run_command (in auto restano liberi, come tutto).
+function needsApproval(name) {
+  return NEEDS_APPROVAL.has(name) || isMcpTool(name);
+}
 
 // Checkpoint per /revert: copia del file com'era prima di ogni write/edit.
 const CHECKPOINT_DIR = path.join(DATA_ROOT, 'sessions', 'checkpoints');
@@ -355,7 +362,9 @@ async function executeTool(name, args, ctx) {
     case 'run_command': return toolRunCommand(args, ctx);
     case 'web_fetch': return toolWebFetch(args, ctx);
     case 'update_plan': return toolUpdatePlan(args, ctx);
-    default: return `ERRORE: tool sconosciuto "${name}"`;
+    default:
+      if (isMcpTool(name)) return callMcpTool(name, args, ctx && ctx.signal);
+      return `ERRORE: tool sconosciuto "${name}"`;
   }
 }
 
@@ -785,7 +794,7 @@ function toolUpdatePlan({ steps }, ctx) {
 }
 
 module.exports = {
-  TOOL_DEFS, NEEDS_APPROVAL, executeTool, truncate,
+  TOOL_DEFS, NEEDS_APPROVAL, needsApproval, executeTool, truncate,
   isInsideWorkspace, touchesOutsideWorkspace, CHECKPOINT_DIR,
   htmlToText, decodeEntities, isPrivateHost
 };

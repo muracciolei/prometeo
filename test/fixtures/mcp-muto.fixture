@@ -1,0 +1,5 @@
+// Server MCP "muto" per i test: parte, legge stdin e non risponde MAI.
+// Simula npx che scarica a freddo o un processo appeso — il client deve
+// andare in timeout d'handshake senza bloccare nulla per sempre.
+// (Estensione non-.js: v. nota in mcp-finto.fixture.)
+process.stdin.resume();

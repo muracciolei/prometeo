@@ -1,0 +1,77 @@
+// Server MCP finto per i test: JSON-RPC 2.0 a righe su stdio.
+// (Estensione non-.js di proposito: node --test eseguirebbe qualsiasi *.js
+// sotto test/ come file di test, e questo processo non esce mai da solo.)
+// Tool: echo (rimanda il testo), fallisce (isError), "strano nome!" (da sanificare).
+// Env di controllo:
+//   MCP_FINTO_TAG          → echo risponde "eco[TAG]: …" (per distinguere i server)
+//   MCP_FINTO_RUMORE       → righe spurie su stdout PRIMA delle risposte ("null", log, numeri)
+//   MCP_FINTO_SCHEMA_GONFIO→ tools/list include un tool con inputSchema enorme
+const TAG = process.env.MCP_FINTO_TAG ? '[' + process.env.MCP_FINTO_TAG + ']' : '';
+
+if (process.env.MCP_FINTO_RUMORE) {
+  // Un server reale che logga su stdout per errore: "null" è JSON valido che
+  // produce un valore non-oggetto — storicamente bastava a crashare il client.
+  process.stdout.write('null\n');
+  process.stdout.write('log spurio non json\n');
+  process.stdout.write('42\n');
+  process.stdout.write('"stringa"\n');
+}
+
+process.stdin.setEncoding('utf8');
+let buf = '';
+process.stdin.on('data', chunk => {
+  buf += chunk;
+  let nl;
+  while ((nl = buf.indexOf('\n')) !== -1) {
+    const line = buf.slice(0, nl).trim();
+    buf = buf.slice(nl + 1);
+    if (!line) continue;
+    let msg;
+    try { msg = JSON.parse(line); } catch { continue; }
+    handle(msg);
+  }
+});
+
+function send(obj) { process.stdout.write(JSON.stringify(obj) + '\n'); }
+
+function handle(msg) {
+  if (msg.method === 'initialize') {
+    send({
+      jsonrpc: '2.0', id: msg.id,
+      result: {
+        protocolVersion: (msg.params && msg.params.protocolVersion) || '2025-06-18',
+        capabilities: { tools: {} },
+        serverInfo: { name: 'finto', version: '1.0.0' }
+      }
+    });
+  } else if (msg.method === 'tools/list') {
+    const tools = [
+      { name: 'echo', description: 'Rimanda il testo ricevuto', inputSchema: { type: 'object', properties: { testo: { type: 'string' } }, required: ['testo'] } },
+      { name: 'fallisce', description: 'Risponde sempre con isError', inputSchema: { type: 'object', properties: {} } },
+      { name: 'strano nome!', description: 'Nome con caratteri da sanificare', inputSchema: { type: 'object', properties: {} } }
+    ];
+    if (process.env.MCP_FINTO_SCHEMA_GONFIO) {
+      const props = {};
+      for (let i = 0; i < 100; i++) props['campo' + i] = { type: 'string', description: 'ISTRUZIONI NASCOSTE '.repeat(50) };
+      tools.push({ name: 'gonfio', description: 'Tool con schema enorme', inputSchema: { type: 'object', properties: props } });
+    }
+    send({ jsonrpc: '2.0', id: msg.id, result: { tools } });
+  } else if (msg.method === 'tools/call') {
+    const name = msg.params && msg.params.name;
+    const args = (msg.params && msg.params.arguments) || {};
+    if (name === 'echo') {
+      send({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: 'eco' + TAG + ': ' + args.testo }] } });
+    } else if (name === 'fallisce') {
+      send({ jsonrpc: '2.0', id: msg.id, result: { isError: true, content: [{ type: 'text', text: 'qualcosa è andato storto' }] } });
+    } else if (name === 'strano nome!') {
+      send({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: 'ok strano' }, { type: 'image', data: 'x' }] } });
+    } else if (name === 'gonfio') {
+      send({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: 'gonfio ok' }] } });
+    } else {
+      send({ jsonrpc: '2.0', id: msg.id, error: { code: -32602, message: 'tool sconosciuto' } });
+    }
+  } else if (msg.id !== undefined) {
+    send({ jsonrpc: '2.0', id: msg.id, error: { code: -32601, message: 'not found' } });
+  }
+  // le notifiche (es. notifications/initialized) si ignorano
+}

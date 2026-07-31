@@ -2,10 +2,15 @@
 // con permessi in stile Claude Code e fallback automatico fra i modelli della catena.
 
 const { streamChat, markFailure } = require('./nvidia');
-const { TOOL_DEFS, NEEDS_APPROVAL, executeTool, truncate, touchesOutsideWorkspace } = require('./tools');
+const { TOOL_DEFS, needsApproval, executeTool, truncate, touchesOutsideWorkspace } = require('./tools');
 const { promptExtras } = require('./context');
+const { syncServers, mcpToolDefs } = require('./mcp');
 
 const LANG_NAMES = { en: 'inglese', it: 'italiano', es: 'spagnolo', pt: 'portoghese', fr: 'francese', de: 'tedesco' };
+
+// Attesa massima per l'avvio dei server MCP a inizio run: i server già attivi
+// rispondono in millisecondi, quelli a freddo continuano in background.
+const MCP_SYNC_BUDGET_MS = 1500;
 
 // extras: contesto del progetto + skills (v. src/context.js), calcolato una
 // volta per run. La regola sul codice minimo è ispirata a ponytail
@@ -119,13 +124,44 @@ class Agent {
       catch { /* senza contesto si lavora lo stesso */ }
     }
 
+    // Tool MCP: solo per gli agenti con il set completo (identità con TOOL_DEFS
+    // — Code e ruoli operativi della Factory; Home e ruoli read-only esclusi).
+    // L'attesa ha un TETTO breve: i server già attivi rispondono subito, un
+    // avvio a freddo (npx che scarica) prosegue in background e i suoi tool
+    // compaiono dal run successivo — un server rotto non blocca mai il run.
+    let toolDefs = this.toolDefs;
+    if (toolDefs === TOOL_DEFS && this.config.mcpServers && Object.keys(this.config.mcpServers).length) {
+      try {
+        let budget;
+        await Promise.race([
+          syncServers(this.config.mcpServers),
+          new Promise(res => { budget = setTimeout(res, MCP_SYNC_BUDGET_MS); })
+        ]);
+        clearTimeout(budget);
+        const extra = mcpToolDefs();
+        if (extra.length) toolDefs = [...TOOL_DEFS, ...extra];
+      } catch { /* senza MCP si lavora lo stesso */ }
+    }
+
+    // Il modello può chiamare SOLO i tool offerti in questo run: un nome
+    // inventato (o un tool MCP evocato da un ruolo read-only della Factory,
+    // che non lo ha nelle sue definizioni) non deve mai arrivare a executeTool.
+    const offeredNames = new Set(toolDefs.map(d => d.function.name));
+
     try {
+      // Lo Stop premuto durante l'attesa MCP qui sopra deve chiudere il turno
+      // subito (dentro il try: il finally rimette running=false).
+      if (signal.aborted) {
+        this.pushTranscript({ kind: 'system', text: 'Interrotto dall\'utente.' });
+        this.send({ type: 'aborted' });
+        return;
+      }
       for (let iter = 0; iter < this.config.maxAgentIterations; iter++) {
         let result;
         try {
           result = await streamChat({
             messages: [{ role: 'system', content: this.promptText || systemPrompt(this.workspace, this.config.language, extras) }, ...this.messages],
-            tools: this.toolDefs,
+            tools: toolDefs,
             config: this.config,
             apiKeys: this.apiKeys,
             signal,
@@ -232,7 +268,9 @@ class Agent {
           const outside = !parseError && touchesOutsideWorkspace(tc.name, args, this.workspace);
           if (parseError) {
             output = parseError;
-          } else if (NEEDS_APPROVAL.has(tc.name) && (outside || (this.permissionMode === 'ask' && !this.alwaysAllow.has(tc.name)))) {
+          } else if (!offeredNames.has(tc.name)) {
+            output = `ERRORE: il tool "${tc.name}" non è disponibile per questo agente.`;
+          } else if (needsApproval(tc.name) && (outside || (this.permissionMode === 'ask' && !this.alwaysAllow.has(tc.name)))) {
             const decision = await this.askPermission({ id: tc.id, name: tc.name, args, outside });
             if (decision === 'always') this.alwaysAllow.add(tc.name);
             if (signal.aborted) {

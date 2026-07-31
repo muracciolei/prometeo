@@ -169,6 +169,32 @@ Il prompt di sistema segue inoltre la filosofia
 necessario — riusa l'esistente, poi la libreria standard, poi le dipendenze già
 installate, e solo alla fine codice nuovo.
 
+## 🔌 Server MCP
+
+PROMETHEUS è un **client MCP** ([Model Context Protocol](https://modelcontextprotocol.io)):
+può collegarsi ai migliaia di server MCP esistenti — browser, database, API,
+servizi — e i loro tool compaiono accanto a quelli nativi, con il nome
+`mcp_<server>_<tool>` e l'icona 🔌. Si configurano in
+`prometheus.config.json`, **stesso formato di Claude Desktop** (copia-incolla
+compatibile):
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Dati"]
+    }
+  }
+}
+```
+
+Riavvia l'app dopo la modifica; lo stato dei server (attivo, errore, numero di
+tool) è visibile nel pannello ⚙. Ogni server è un processo locale avviato da
+PROMETHEUS (trasporto stdio), condiviso fra le sessioni; in modalità 🛡
+Conferma ogni tool MCP chiede il permesso, come `run_command`. Client scritto
+in puro Node, zero dipendenze.
+
 ## ⚙ Impostazioni
 
 Il tasto ⚙ in alto a destra apre il pannello Impostazioni:
