@@ -10,6 +10,7 @@
     "server": "node src/server.js",
     "build": "electron-packager . \"PROMETHEUS\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --ignore=\"^/dist$\" --ignore=\"^/sessions$\" --ignore=\"^/test$\" --ignore=\"^/nvapi2?$\" --ignore=\"^/nvapi2?\\.txt$\" --ignore=\"^/(wundercode|nvidiacode|prometheus)\\.config\\.json$\" --ignore=\"^/\\.claude$\" --ignore=\"^/Avvia .*\\.bat$\" --ignore=\"^/build$\"",
     "installer": "electron-builder --win --x64",
+    "skills:anthropic": "node build/scarica-skills-anthropic.js",
     "test": "node --test"
   },
   "build": {

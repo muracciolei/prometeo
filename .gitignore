@@ -12,6 +12,18 @@ wundercode.config.json
 # Dati privati dell'utente (conversazioni, checkpoint)
 sessions/
 
+# Skills Anthropic con licenza proprietaria (niente ridistribuzione):
+# si scaricano in locale con `npm run skills:anthropic`.
+skills/docx/
+skills/pdf/
+skills/pptx/
+skills/xlsx/
+skills/doc-coauthoring/
+# Apache-2.0 ma specifiche dei prodotti claude.ai: scaricabili con lo stesso
+# script, tenute fuori dal repo per non confondere l'agente.
+skills/brand-guidelines/
+skills/web-artifacts-builder/
+
 # Dipendenze
 node_modules/
 
