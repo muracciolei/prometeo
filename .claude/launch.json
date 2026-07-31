@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prometheus-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["src/server.js"],
+      "port": 4859
+    },
+    {
+      "name": "prometheus-server-4860",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "require('./src/server').start(4860)"],
+      "port": 4860
+    },
+    {
+      "name": "site-installer",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const ex=require('express');ex().use(ex.static('dist/installer/Site')).listen(4870,'127.0.0.1',()=>console.log('site su http://127.0.0.1:4870'))"],
+      "port": 4870
+    }
+  ]
+}

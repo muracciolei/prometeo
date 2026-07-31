@@ -1,0 +1,32 @@
+# ============================================================
+# SEGRETI — mai su GitHub. Le chiavi API vivono SOLO in locale.
+# ============================================================
+nvapi
+nvapi2
+nvapi.txt
+nvapi2.txt
+prometheus.config.json
+nvidiacode.config.json
+wundercode.config.json
+
+# Dati privati dell'utente (conversazioni, checkpoint)
+sessions/
+
+# Dipendenze
+node_modules/
+
+# Output di build (l'exe packaged contiene una COPIA delle chiavi accanto a sé;
+# l'installer e la landing sono binari pesanti). Unica eccezione: il sorgente
+# della landing page, che vive solo qui dentro.
+dist/*
+!dist/installer/
+dist/installer/*
+!dist/installer/Site/
+dist/installer/Site/*
+!dist/installer/Site/index.html
+
+# Locale / temporanei
+.claude/settings.local.json
+*.log
+Thumbs.db
+Desktop.ini

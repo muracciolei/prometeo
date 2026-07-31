@@ -1,0 +1,75 @@
+{
+  "name": "prometheus",
+  "version": "2.0.0",
+  "description": "PROMETHEUS — agente di coding desktop stile Claude Code, multi-modello con fallback automatico (NVIDIA NIM di default, gateway OmniRoute opzionale)",
+  "author": "Wunder Software",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node src/server.js",
+    "build": "electron-packager . \"PROMETHEUS\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --ignore=\"^/dist$\" --ignore=\"^/sessions$\" --ignore=\"^/test$\" --ignore=\"^/nvapi2?$\" --ignore=\"^/nvapi2?\\.txt$\" --ignore=\"^/(wundercode|nvidiacode|prometheus)\\.config\\.json$\" --ignore=\"^/\\.claude$\" --ignore=\"^/Avvia .*\\.bat$\" --ignore=\"^/build$\"",
+    "installer": "electron-builder --win --x64",
+    "test": "node --test"
+  },
+  "build": {
+    "appId": "com.wunder.prometheus",
+    "productName": "PROMETHEUS",
+    "asar": false,
+    "directories": {
+      "output": "dist/installer"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!build/**",
+      "!sessions/**",
+      "!nvapi",
+      "!nvapi2",
+      "!nvapi.txt",
+      "!nvapi2.txt",
+      "!wundercode.config.json",
+      "!nvidiacode.config.json",
+      "!prometheus.config.json",
+      "!.claude/**",
+      "!test/**",
+      "!Avvia*.bat",
+      "!CLAUDE.md",
+      "!HANDOFF.md",
+      "!WUNDERCODE.md",
+      "!NVIDIACODE.md",
+      "!PROMETHEUS.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PROMETHEUS",
+      "artifactName": "PROMETHEUS-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "@highlightjs/cdn-assets": "^11.11.1",
+    "dompurify": "^3.4.12",
+    "express": "^4.21.2",
+    "marked": "^15.0.6",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.0.4",
+    "electron": "^33.0.0",
+    "electron-builder": "^26.15.3"
+  }
+}

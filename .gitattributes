@@ -1,0 +1,6 @@
+# Normalizza i fine riga nel repo (LF); i binari restano intatti.
+* text=auto
+*.ico binary
+*.png binary
+*.exe binary
+*.bat text eol=crlf

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'; frame-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROMETHEUS</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%2087'%3E%3Cg%20stroke='%230a0a0a'%20stroke-width='1'%20stroke-linejoin='round'%3E%3Cpolygon%20points='50,0%2037.5,21.65%2062.5,21.65'%20fill='%23e8420e'/%3E%3Cpolygon%20points='66,3%2078,3%2072,13'%20fill='%23ff8a3d'/%3E%3Cpolygon%20points='37.5,21.65%2025,43.3%2050,43.3'%20fill='%23f04f12'/%3E%3Cpolygon%20points='37.5,21.65%2062.5,21.65%2050,43.3'%20fill='%23ff6d1f'/%3E%3Cpolygon%20points='62.5,21.65%2050,43.3%2075,43.3'%20fill='%23d1330f'/%3E%3Cpolygon%20points='25,43.3%2012.5,64.95%2037.5,64.95'%20fill='%23c62d12'/%3E%3Cpolygon%20points='25,43.3%2050,43.3%2037.5,64.95'%20fill='%23ff8a3d'/%3E%3Cpolygon%20points='50,43.3%2037.5,64.95%2062.5,64.95'%20fill='%23ffb648'/%3E%3Cpolygon%20points='50,43.3%2075,43.3%2062.5,64.95'%20fill='%23ff6d1f'/%3E%3Cpolygon%20points='75,43.3%2062.5,64.95%2087.5,64.95'%20fill='%23e8420e'/%3E%3Cpolygon%20points='37.5,64.95%2025,86.6%2050,86.6'%20fill='%23ff9333'/%3E%3Cpolygon%20points='37.5,64.95%2062.5,64.95%2050,86.6'%20fill='%23ffd166'/%3E%3Cpolygon%20points='62.5,64.95%2050,86.6%2075,86.6'%20fill='%23ff7a26'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/vendor/highlight/styles/github-dark.min.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="side-head">
+        <div class="logo"><span class="logo-mark"><svg viewBox="0 0 100 87" aria-hidden="true"><g stroke="#0a0a0a" stroke-width="1" stroke-linejoin="round"><polygon points="50,0 37.5,21.65 62.5,21.65" fill="#e8420e"/><polygon points="66,3 78,3 72,13" fill="#ff8a3d"/><polygon points="37.5,21.65 25,43.3 50,43.3" fill="#f04f12"/><polygon points="37.5,21.65 62.5,21.65 50,43.3" fill="#ff6d1f"/><polygon points="62.5,21.65 50,43.3 75,43.3" fill="#d1330f"/><polygon points="25,43.3 12.5,64.95 37.5,64.95" fill="#c62d12"/><polygon points="25,43.3 50,43.3 37.5,64.95" fill="#ff8a3d"/><polygon points="50,43.3 37.5,64.95 62.5,64.95" fill="#ffb648"/><polygon points="50,43.3 75,43.3 62.5,64.95" fill="#ff6d1f"/><polygon points="75,43.3 62.5,64.95 87.5,64.95" fill="#e8420e"/><polygon points="37.5,64.95 25,86.6 50,86.6" fill="#ff9333"/><polygon points="37.5,64.95 62.5,64.95 50,86.6" fill="#ffd166"/><polygon points="62.5,64.95 50,86.6 75,86.6" fill="#ff7a26"/></g></svg></span> PROMETHEUS</div>
+        <button id="btn-new" title="Nuova sessione">+ Nuova chat</button>
+      </div>
+      <div id="session-list"></div>
+      <div class="side-foot">
+        <div class="ws-row" title="Cartella di lavoro dell'agente">
+          <span class="ws-label">📁</span>
+          <span id="ws-path">—</span>
+          <button id="btn-ws" title="Cambia cartella di lavoro">cambia</button>
+        </div>
+        <div class="powered">AI multi-modello · fallback automatico</div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header id="topbar">
+        <div id="area-tabs">
+          <button id="tab-home"><span class="tab-ic">⌂</span>Home</button>
+          <button id="tab-code" class="active"><span class="tab-ic">&lt;/&gt;</span>Code</button>
+        </div>
+        <div id="chat-title">Nuova sessione</div>
+        <div class="top-right">
+          <button id="btn-settings" title="Impostazioni">⚙</button>
+          <button id="mode-toggle" class="single" title="Modalità agente">🤖 Singolo</button>
+          <button id="perm-toggle" class="auto" title="Modalità permessi: clicca per cambiare">⚡ Auto</button>
+          <div id="model-badge" title="Modello attivo — clicca per la catena">
+            <span class="dot" id="model-dot"></span>
+            <span id="model-name">in attesa…</span>
+          </div>
+        </div>
+        <div id="model-panel" class="hidden">
+          <div class="mp-title">Catena di fallback</div>
+          <div id="model-chain"></div>
+          <div class="mp-hint">Clicca un modello per forzarlo · clicca di nuovo per tornare all'automatico</div>
+        </div>
+      </header>
+
+      <div id="chat"></div>
+
+      <div id="composer">
+        <div id="key-banner" class="hidden"></div>
+        <div id="ctx-wrap" title="Finestra di contesto">
+          <div id="ctx-bar"><div id="ctx-fill"></div></div>
+          <span id="ctx-label">0 / 500k</span>
+        </div>
+        <div id="status-line" class="hidden"></div>
+        <div id="slash-menu" class="hidden"></div>
+        <div class="input-wrap">
+          <textarea id="input" rows="1" placeholder="Chiedi a PROMETHEUS… (Invio per inviare, Shift+Invio a capo)"></textarea>
+          <button id="btn-send" title="Invia">▶</button>
+          <button id="btn-stop" class="hidden" title="Ferma l'agente">■</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="settings-overlay" class="hidden">
+    <div id="settings-modal">
+      <h2 id="s-title">⚙ Impostazioni</h2>
+
+      <section>
+        <h3 id="s-lang-label">Lingua</h3>
+        <select id="s-lang"></select>
+      </section>
+
+      <section>
+        <h3 id="s-apierr-label">Errori API</h3>
+        <label class="switch-row">
+          <input type="checkbox" id="s-apierr">
+          <span id="s-apierr-help" class="s-help"></span>
+        </label>
+      </section>
+
+      <section>
+        <h3 id="s-endpoint-label">Endpoint AI</h3>
+        <p class="s-help" id="s-endpoint-help"></p>
+        <div class="s-add-row">
+          <input id="s-baseurl" type="text" spellcheck="false">
+        </div>
+        <div class="s-preset-row">
+          <button id="s-preset-omni"></button>
+          <button id="s-preset-nim"></button>
+        </div>
+        <p class="s-help hidden" id="s-omni-status"></p>
+      </section>
+
+      <section>
+        <h3 id="s-keys-label">Chiavi API</h3>
+        <p class="s-help" id="s-keys-help"></p>
+        <div id="s-keys-list" class="s-list"></div>
+        <div class="s-add-row">
+          <input id="s-key-input" type="text" spellcheck="false">
+          <button id="s-key-add"></button>
+        </div>
+      </section>
+
+      <section>
+        <h3 id="s-models-label">Catena dei modelli</h3>
+        <p class="s-help" id="s-models-help"></p>
+        <div id="s-models-list" class="s-list"></div>
+        <div class="s-add-row">
+          <input id="s-model-input" type="text" spellcheck="false">
+          <button id="s-model-add"></button>
+        </div>
+      </section>
+
+      <div class="s-actions">
+        <button id="s-cancel"></button>
+        <button id="s-save" class="primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/marked/marked.min.js"></script>
+  <script src="/vendor/dompurify/purify.min.js"></script>
+  <script src="/vendor/highlight/highlight.min.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

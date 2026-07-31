@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pg-title">PROMETHEUS — il tuo agente di coding, sul tuo PC</title>
+<meta name="description" id="pg-desc" content="Agente di coding desktop gratuito per Windows, alimentato dai modelli NVIDIA NIM con fallback automatico su 11 modelli. Scarica l'installer e genera la tua chiave API gratuita su build.nvidia.com.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%2087'%3E%3Cg%3E%3Cpolygon%20points='50,0%2037.5,21.65%2062.5,21.65'%20fill='%23e8420e'/%3E%3Cpolygon%20points='66,3%2078,3%2072,13'%20fill='%23ff8a3d'/%3E%3Cpolygon%20points='37.5,21.65%2025,43.3%2050,43.3'%20fill='%23f04f12'/%3E%3Cpolygon%20points='37.5,21.65%2062.5,21.65%2050,43.3'%20fill='%23ff6d1f'/%3E%3Cpolygon%20points='62.5,21.65%2050,43.3%2075,43.3'%20fill='%23d1330f'/%3E%3Cpolygon%20points='25,43.3%2012.5,64.95%2037.5,64.95'%20fill='%23c62d12'/%3E%3Cpolygon%20points='25,43.3%2050,43.3%2037.5,64.95'%20fill='%23ff8a3d'/%3E%3Cpolygon%20points='50,43.3%2037.5,64.95%2062.5,64.95'%20fill='%23ffb648'/%3E%3Cpolygon%20points='50,43.3%2075,43.3%2062.5,64.95'%20fill='%23ff6d1f'/%3E%3Cpolygon%20points='75,43.3%2062.5,64.95%2087.5,64.95'%20fill='%23e8420e'/%3E%3Cpolygon%20points='37.5,64.95%2025,86.6%2050,86.6'%20fill='%23ff9333'/%3E%3Cpolygon%20points='37.5,64.95%2062.5,64.95%2050,86.6'%20fill='%23ffd166'/%3E%3Cpolygon%20points='62.5,64.95%2050,86.6%2075,86.6'%20fill='%23ff7a26'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* I nomi --green* restano per non toccare centinaia di usi: i valori sono la palette fiamma PROMETHEUS. */
+  --ink: #050505;
+  --panel: #0d0b0a;
+  --card: #12100d;
+  --line: #211c18;
+  --line-hi: #322a22;
+  --green: #ff5f1f;
+  --green-hi: #ffb648;
+  --green-mid: #ff8a3d;
+  --green-dim: #c62d12;
+  --text: #e9ede1;
+  --dim: #969c8b;
+  --faint: #5c6153;
+  --disp: "Chakra Petch", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --cut: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+::selection { background: var(--green); color: #000; }
+
+/* ---- sfondo: griglia di triangoli + bagliore + grana ---- */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='83' viewBox='0 0 96 83'%3E%3Cg fill='none' stroke='%23ff5f1f' stroke-opacity='.07'%3E%3Cpath d='M0 83 48 0l48 83H0Z'/%3E%3Cpath d='M-48 83 0 0l48 83h-96Z'/%3E%3Cpath d='M48 83 96 0l48 83H48Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 83px;
+  mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, #000 0%, transparent 75%);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity: .05;
+  mix-blend-mode: overlay;
+}
+.glow {
+  position: absolute; z-index: -1;
+  width: 900px; height: 700px;
+  left: 50%; top: -260px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, #ff5f1f22 0%, #ff5f1f08 45%, transparent 70%);
+  pointer-events: none;
+}
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+.cut { clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+
+/* ---- topbar ---- */
+header {
+  position: sticky; top: 0; z-index: 40;
+  background: #050505d9;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.bar { display: flex; align-items: center; gap: 14px; padding: 13px 0; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--disp); font-weight: 700; font-size: 17px; letter-spacing: .4px; color: var(--text); text-decoration: none; }
+.brand svg { width: 22px; height: 19px; }
+.brand small { color: var(--green); font-weight: 600; }
+.bar .tag { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.bar .tag b { color: var(--green); font-weight: 500; }
+.langs { display: flex; gap: 2px; }
+.langs button {
+  background: none; border: 1px solid transparent; cursor: pointer;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+  color: var(--faint); padding: 4px 7px;
+}
+.langs button:hover { color: var(--dim); }
+.langs button.on { color: var(--green); border-color: var(--green-dim); }
+
+/* ---- hero ---- */
+.hero { position: relative; padding: 92px 0 64px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .85fr); gap: 56px; align-items: center; }
+.kicker {
+  font-family: var(--mono); font-size: 12.5px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--green); margin-bottom: 22px; display: flex; align-items: center; gap: 10px;
+}
+.kicker::before { content: ''; width: 34px; height: 1px; background: var(--green); flex: none; }
+h1 {
+  font-family: var(--disp); font-weight: 700;
+  font-size: clamp(40px, 6.2vw, 72px);
+  line-height: 1.02; letter-spacing: -.5px;
+  text-wrap: balance;
+}
+h1 .g { color: var(--green); }
+.hero p.lead { margin: 26px 0 8px; font-size: 18.5px; color: var(--dim); max-width: 34em; }
+.hero p.lead b { color: var(--text); font-weight: 500; }
+
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 36px; }
+.btn-dl {
+  display: inline-flex; flex-direction: column; gap: 2px;
+  background: var(--green); color: #000; text-decoration: none;
+  font-family: var(--disp); font-weight: 700; font-size: 19px; letter-spacing: .3px;
+  padding: 16px 30px 14px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  transition: background .15s, transform .15s;
+  position: relative;
+}
+.btn-dl small { font-family: var(--mono); font-weight: 400; font-size: 11.5px; letter-spacing: .5px; color: #000c; }
+.btn-dl:hover { background: var(--green-hi); transform: translateY(-2px); }
+.btn-dl:active { transform: translateY(0); }
+.btn-ghost {
+  font-family: var(--mono); font-size: 13.5px; color: var(--green); text-decoration: none;
+  border: 1px solid var(--green-dim); padding: 13px 20px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  transition: border-color .15s, background .15s;
+}
+.btn-ghost:hover { border-color: var(--green); background: #ff5f1f14; }
+.sha { margin-top: 18px; font-family: var(--mono); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sha code { color: var(--dim); word-break: break-all; }
+.sha button {
+  background: none; border: 1px solid var(--line-hi); color: var(--dim);
+  font-family: var(--mono); font-size: 10.5px; padding: 2px 9px; cursor: pointer;
+}
+.sha button:hover { color: var(--green); border-color: var(--green-dim); }
+
+/* ---- logo mosaico animato ---- */
+.mosaic { display: flex; justify-content: center; }
+.mosaic svg { width: min(320px, 70vw); height: auto; filter: drop-shadow(0 0 42px #ff5f1f33); }
+.mosaic polygon {
+  transform-box: fill-box; transform-origin: center;
+  animation: pop .55s cubic-bezier(.2, 1.4, .4, 1) both, breathe 5.5s ease-in-out infinite;
+}
+@keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes breathe { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+.mosaic polygon:nth-of-type(1)  { animation-delay: .05s, 1.2s; }
+.mosaic polygon:nth-of-type(2)  { animation-delay: .12s, 2.8s; }
+.mosaic polygon:nth-of-type(3)  { animation-delay: .19s, .6s; }
+.mosaic polygon:nth-of-type(4)  { animation-delay: .26s, 3.4s; }
+.mosaic polygon:nth-of-type(5)  { animation-delay: .33s, 1.9s; }
+.mosaic polygon:nth-of-type(6)  { animation-delay: .40s, 0s;   }
+.mosaic polygon:nth-of-type(7)  { animation-delay: .47s, 4.1s; }
+.mosaic polygon:nth-of-type(8)  { animation-delay: .54s, 2.2s; }
+.mosaic polygon:nth-of-type(9)  { animation-delay: .61s, 3.9s; }
+.mosaic polygon:nth-of-type(10) { animation-delay: .68s, 1.5s; }
+.mosaic polygon:nth-of-type(11) { animation-delay: .75s, 4.6s; }
+.mosaic polygon:nth-of-type(12) { animation-delay: .82s, .9s;  }
+.mosaic polygon:nth-of-type(13) { animation-delay: .89s, 3.1s; }
+
+/* ---- nastro dei modelli ---- */
+.ticker-zone { border-block: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.ticker-label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--faint); text-align: center; padding-top: 14px;
+}
+.ticker { overflow: hidden; padding: 12px 0 16px; user-select: none;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.track { display: flex; gap: 0; width: max-content; animation: slide 36s linear infinite; }
+.ticker:hover .track { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+.track span {
+  font-family: var(--mono); font-size: 13.5px; color: var(--dim); white-space: nowrap; padding: 0 10px;
+}
+.track span b { color: var(--green); font-weight: 500; }
+.track span i { font-style: normal; color: var(--green-dim); padding-left: 20px; }
+
+/* ---- sezioni ---- */
+section { padding: 88px 0; position: relative; }
+.sec-head { margin-bottom: 46px; max-width: 720px; }
+.sec-head .kicker { margin-bottom: 14px; }
+h2 { font-family: var(--disp); font-weight: 700; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -.3px; text-wrap: balance; }
+h2 .g { color: var(--green); }
+.sec-head p { color: var(--dim); margin-top: 14px; font-size: 16.5px; }
+.sec-head p b { color: var(--text); font-weight: 500; }
+.sec-head a { color: var(--green); }
+
+/* ---- feature grid ---- */
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.feat {
+  background: var(--card); border: 1px solid var(--line);
+  padding: 26px 24px 24px;
+  transition: border-color .2s, transform .2s;
+}
+.feat:hover { border-color: var(--green-dim); transform: translateY(-3px); }
+.feat .ic { font-size: 22px; color: var(--green); font-family: var(--mono); margin-bottom: 14px; display: block; }
+.feat h3 { font-family: var(--disp); font-size: 17px; font-weight: 600; margin-bottom: 8px; letter-spacing: .2px; }
+.feat p { font-size: 14px; color: var(--dim); line-height: 1.55; }
+.feat p code { font-family: var(--mono); font-size: 12.5px; color: var(--green-mid); }
+
+/* ---- passi chiave API ---- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.step {
+  background: var(--card); border: 1px solid var(--line);
+  padding: 30px 26px 26px; position: relative;
+}
+.step .num {
+  font-family: var(--disp); font-weight: 700; font-size: 46px; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px var(--green-dim);
+  margin-bottom: 18px;
+}
+.step.hot .num { -webkit-text-stroke: 1.5px var(--green); }
+.step h3 { font-family: var(--disp); font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.step p { font-size: 14.5px; color: var(--dim); }
+.step p b { color: var(--text); font-weight: 500; }
+.step a.go {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 18px; font-family: var(--mono); font-size: 13px;
+  color: #000; background: var(--green); text-decoration: none; font-weight: 600;
+  padding: 9px 16px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.step a.go:hover { background: var(--green-hi); }
+.step a.go.alt { background: none; color: var(--green); border: 1px solid var(--green-dim); }
+.step a.go.alt:hover { border-color: var(--green); background: #ff5f1f14; }
+.keychip {
+  display: inline-block; margin-top: 14px;
+  font-family: var(--mono); font-size: 12.5px; color: var(--green-mid);
+  background: #ff5f1f0e; border: 1px dashed var(--green-dim);
+  padding: 5px 12px;
+}
+.note {
+  margin-top: 26px; font-size: 13.5px; color: var(--faint);
+  border-left: 2px solid var(--green-dim); padding: 6px 0 6px 16px; max-width: 62em;
+}
+.note b { color: var(--dim); font-weight: 500; }
+
+/* ---- terminale ---- */
+.split { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 52px; align-items: center; }
+.term {
+  background: #070806; border: 1px solid var(--line-hi);
+  font-family: var(--mono); font-size: 13px; line-height: 1.85;
+  box-shadow: 0 30px 80px #000c, 0 0 60px #ff5f1f11;
+}
+.term-bar { display: flex; align-items: center; gap: 7px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-hi); }
+.term-bar i:first-child { background: var(--green-dim); }
+.term-bar em { font-style: normal; margin-left: 10px; font-size: 11px; color: var(--faint); letter-spacing: 1px; }
+.term-body { padding: 18px 20px 22px; }
+.tl { display: block; opacity: 0; animation: tin .3s ease-out forwards; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes tin { to { opacity: 1; } }
+.tl .p { color: var(--green); }
+.tl .c { color: var(--text); }
+.tl .okk { color: var(--green-mid); }
+.tl .dm { color: var(--faint); }
+.tl:nth-child(1) { animation-delay: .4s; }
+.tl:nth-child(2) { animation-delay: 1.3s; }
+.tl:nth-child(3) { animation-delay: 2.0s; }
+.tl:nth-child(4) { animation-delay: 2.7s; }
+.tl:nth-child(5) { animation-delay: 3.4s; }
+.tl:nth-child(6) { animation-delay: 4.2s; }
+.tl.caret::after { content: '▊'; color: var(--green); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---- banner finale ---- */
+.dl-banner {
+  background: linear-gradient(135deg, #12100d 0%, #140b05 100%);
+  border: 1px solid var(--green-dim);
+  padding: 54px 48px;
+  display: flex; align-items: center; justify-content: space-between; gap: 36px; flex-wrap: wrap;
+}
+.dl-banner h2 { font-size: clamp(24px, 3vw, 34px); }
+.dl-banner .req { margin-top: 14px; font-family: var(--mono); font-size: 12.5px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.dl-banner .req span::before { content: '▸ '; color: var(--green); }
+
+/* ---- footer ---- */
+footer { border-top: 1px solid var(--line); padding: 40px 0 48px; }
+footer .cols { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
+footer p { font-size: 12.5px; color: var(--faint); max-width: 58em; line-height: 1.7; }
+footer p b { color: var(--dim); }
+footer .brand { font-size: 15px; margin-bottom: 12px; }
+footer a { color: var(--dim); }
+footer a:hover { color: var(--green); }
+
+/* ---- reveal on scroll ---- */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.reveal:nth-child(2) { transition-delay: .08s; }
+.reveal:nth-child(3) { transition-delay: .16s; }
+
+/* ---- responsive ---- */
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+  .mosaic { order: -1; }
+  .mosaic svg { width: min(220px, 55vw); }
+  .feat-grid, .steps { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
+  .hero { padding: 56px 0 48px; }
+  section { padding: 64px 0; }
+  .bar .tag { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .tl { opacity: 1; }
+}
+a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 100 87" aria-hidden="true"><g><polygon points="50,0 37.5,21.65 62.5,21.65" fill="#e8420e"/><polygon points="66,3 78,3 72,13" fill="#ff8a3d"/><polygon points="37.5,21.65 25,43.3 50,43.3" fill="#f04f12"/><polygon points="37.5,21.65 62.5,21.65 50,43.3" fill="#ff6d1f"/><polygon points="62.5,21.65 50,43.3 75,43.3" fill="#d1330f"/><polygon points="25,43.3 12.5,64.95 37.5,64.95" fill="#c62d12"/><polygon points="25,43.3 50,43.3 37.5,64.95" fill="#ff8a3d"/><polygon points="50,43.3 37.5,64.95 62.5,64.95" fill="#ffb648"/><polygon points="50,43.3 75,43.3 62.5,64.95" fill="#ff6d1f"/><polygon points="75,43.3 62.5,64.95 87.5,64.95" fill="#e8420e"/><polygon points="37.5,64.95 25,86.6 50,86.6" fill="#ff9333"/><polygon points="37.5,64.95 62.5,64.95 50,86.6" fill="#ffd166"/><polygon points="62.5,64.95 50,86.6 75,86.6" fill="#ff7a26"/></g></svg>
+      PROMETHEUS <small>2.0</small>
+    </a>
+    <span class="tag" data-i18n="hTag">v2.0.0 · <b>Windows x64</b> · gratuito</span>
+    <nav class="langs" aria-label="Lingua">
+      <button data-lang="en">EN</button><button data-lang="it">IT</button><button data-lang="es">ES</button><button data-lang="pt">PT</button><button data-lang="fr">FR</button><button data-lang="de">DE</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="glow"></div>
+
+  <!-- HERO -->
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker" data-i18n="kicker">Agente di coding desktop</div>
+        <h1 data-i18n="h1">Il tuo agente di coding.<br><span class="g">Sul tuo PC.</span></h1>
+        <p class="lead" data-i18n="lead">Scrive, legge, modifica ed esegue codice sulla tua macchina — come i grandi assistenti AI, ma <b>gratis</b>: alimentato dai modelli <b>NVIDIA NIM</b> con fallback automatico su una catena di 11 modelli. Se uno non risponde, si passa al successivo. Tu non te ne accorgi nemmeno.</p>
+        <div class="cta-row">
+          <a class="btn-dl" href="PROMETHEUS-Setup-2.0.0.exe" download>
+            <span data-i18n="dlBtn">⭳ Scarica l'installer</span>
+            <small>PROMETHEUS-Setup-2.0.0.exe · 78,6 MB</small>
+          </a>
+          <a class="btn-ghost" href="#chiave" data-i18n="ghost">Prima ti serve una chiave →</a>
+        </div>
+        <div class="sha">
+          <span>SHA-256</span>
+          <code id="sha-val">9702BDDF4DBBB2CB95AB65ED339845D64EDBF1FFC48647BD1A2812CCCD540B69</code>
+          <button id="sha-copy" type="button" data-i18n="copy">copia</button>
+        </div>
+      </div>
+      <div class="mosaic" aria-hidden="true">
+        <svg viewBox="0 0 100 87"><g stroke="#050505" stroke-width="0.8" stroke-linejoin="round"><polygon points="50,0 37.5,21.65 62.5,21.65" fill="#e8420e"/><polygon points="66,3 78,3 72,13" fill="#ff8a3d"/><polygon points="37.5,21.65 25,43.3 50,43.3" fill="#f04f12"/><polygon points="37.5,21.65 62.5,21.65 50,43.3" fill="#ff6d1f"/><polygon points="62.5,21.65 50,43.3 75,43.3" fill="#d1330f"/><polygon points="25,43.3 12.5,64.95 37.5,64.95" fill="#c62d12"/><polygon points="25,43.3 50,43.3 37.5,64.95" fill="#ff8a3d"/><polygon points="50,43.3 37.5,64.95 62.5,64.95" fill="#ffb648"/><polygon points="50,43.3 75,43.3 62.5,64.95" fill="#ff6d1f"/><polygon points="75,43.3 62.5,64.95 87.5,64.95" fill="#e8420e"/><polygon points="37.5,64.95 25,86.6 50,86.6" fill="#ff9333"/><polygon points="37.5,64.95 62.5,64.95 50,86.6" fill="#ffd166"/><polygon points="62.5,64.95 50,86.6 75,86.6" fill="#ff7a26"/></g></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- NASTRO MODELLI -->
+  <div class="ticker-zone">
+    <div class="ticker-label" data-i18n="tickerLabel">La catena di fallback — 11 modelli, zero interruzioni</div>
+    <div class="ticker" aria-hidden="true">
+      <div class="track">
+        <span><b>01</b> nemotron-3-ultra-550b <i>▸</i></span>
+        <span><b>02</b> nemotron-3-super-120b <i>▸</i></span>
+        <span><b>03</b> mistral-medium-3.5-128b <i>▸</i></span>
+        <span><b>04</b> gpt-oss-120b <i>▸</i></span>
+        <span><b>05</b> deepseek-v4-flash <i>▸</i></span>
+        <span><b>06</b> qwen3-next-80b <i>▸</i></span>
+        <span><b>07</b> llama-3.3-70b <i>▸</i></span>
+        <span><b>08</b> glm-5.2 <i>▸</i></span>
+        <span><b>09</b> kimi-k2.6 <i>▸</i></span>
+        <span><b>10</b> minimax-m3 <i>▸</i></span>
+        <span><b>11</b> deepseek-v4-pro <i>⟲</i></span>
+        <span><b>01</b> nemotron-3-ultra-550b <i>▸</i></span>
+        <span><b>02</b> nemotron-3-super-120b <i>▸</i></span>
+        <span><b>03</b> mistral-medium-3.5-128b <i>▸</i></span>
+        <span><b>04</b> gpt-oss-120b <i>▸</i></span>
+        <span><b>05</b> deepseek-v4-flash <i>▸</i></span>
+        <span><b>06</b> qwen3-next-80b <i>▸</i></span>
+        <span><b>07</b> llama-3.3-70b <i>▸</i></span>
+        <span><b>08</b> glm-5.2 <i>▸</i></span>
+        <span><b>09</b> kimi-k2.6 <i>▸</i></span>
+        <span><b>10</b> minimax-m3 <i>▸</i></span>
+        <span><b>11</b> deepseek-v4-pro <i>⟲</i></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- COSA FA -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker" data-i18n="fKicker">Cosa sa fare</div>
+        <h2 data-i18n="fH2">Un collega instancabile, dentro una finestra.</h2>
+        <p data-i18n="fLead">Gli chiedi qualcosa in italiano (o in altre 5 lingue) e lui usa i suoi strumenti: legge i file, li modifica, esegue comandi PowerShell, verifica il risultato. Tutto sul tuo computer, dentro la cartella di lavoro che scegli tu.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat cut reveal"><span class="ic">⟲</span><h3 data-i18n="f1t">Fallback automatico</h3><p data-i18n="f1p">Ogni modello viene provato con ogni chiave API; se fallisce, la catena passa al successivo e il modello che risponde diventa quello preferito. I dettagli restano nascosti — la chat rimane pulita.</p></div>
+        <div class="feat cut reveal"><span class="ic">◢◤</span><h3 data-i18n="f2t">Modalità Factory</h3><p data-i18n="f2p">Una pipeline multi-agente deterministica: <code>Architetto → Sviluppatore → Reviewer → Fixer</code>. Per compiti strutturati, documenti e persino file Excel, Word e PowerPoint generati davvero.</p></div>
+        <div class="feat cut reveal"><span class="ic">↩</span><h3 data-i18n="f3t">Checkpoint &amp; /revert</h3><p data-i18n="f3p">Prima di ogni modifica, una copia di sicurezza. Il comando <code>/revert</code> annulla l'ultima modifica — ripetibile, anche dopo un riavvio. Sbagliare non costa niente.</p></div>
+        <div class="feat cut reveal"><span class="ic">🛡</span><h3 data-i18n="f4t">Confini di sicurezza</h3><p data-i18n="f4p">Fuori dalla cartella di lavoro non si scrive senza il tuo permesso esplicito — anche in modalità automatica. Il codice in chat è evidenziato e ogni modifica mostra un diff colorato.</p></div>
+        <div class="feat cut reveal"><span class="ic">∞</span><h3 data-i18n="f5t">Contesto che respira</h3><p data-i18n="f5p">Barra del contesto fino a 500k token e auto-compattazione intelligente che riassume il passato ma conserva gli ultimi messaggi parola per parola.</p></div>
+        <div class="feat cut reveal"><span class="ic">⌂</span><h3 data-i18n="f6t">Locale e privato</h3><p data-i18n="f6p">Le sessioni, la configurazione e le chiavi restano sul tuo disco. Il server ascolta solo su <code>127.0.0.1</code>. Nessun account, nessuna telemetria, nessun abbonamento.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHIAVE API -->
+  <section id="chiave" style="background: var(--panel); border-block: 1px solid var(--line);">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker" data-i18n="kKicker">Prima di iniziare</div>
+        <h2 data-i18n="kH2">Ti serve una chiave API NVIDIA. <span class="g">È gratuita.</span></h2>
+        <p data-i18n="kLead">L'app usa i modelli ospitati su <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> (NVIDIA NIM). L'installer <b>non contiene nessuna chiave</b>: ognuno usa la propria. Bastano tre passi e cinque minuti.</p>
+      </div>
+      <div class="steps">
+        <div class="step cut reveal">
+          <div class="num">01</div>
+          <h3 data-i18n="s1t">Crea l'account</h3>
+          <p data-i18n="s1p">Vai su <b>build.nvidia.com</b> e registrati gratuitamente — basta un indirizzo email, nessuna carta di credito.</p>
+          <a class="go" href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com ↗</a>
+        </div>
+        <div class="step cut hot reveal">
+          <div class="num">02</div>
+          <h3 data-i18n="s2t">Genera la chiave API</h3>
+          <p data-i18n="s2p">Dalle impostazioni del tuo account apri <b>API Keys</b> e clicca <b>Generate API Key</b>. Copia la chiave appena creata:</p>
+          <span class="keychip">nvapi-••••••••••••••••••••</span><br>
+          <a class="go" href="https://build.nvidia.com/settings/api-keys" target="_blank" rel="noopener" data-i18n="s2a">Genera la chiave ↗</a>
+        </div>
+        <div class="step cut reveal">
+          <div class="num">03</div>
+          <h3 data-i18n="s3t">Installa e incolla</h3>
+          <p data-i18n="s3p">Scarica l'installer, avvialo e apri l'app: al primo avvio ti chiede la chiave — cliccala nel banner giallo o in <b>⚙ Impostazioni</b>, incolla e salva. Fatto.</p>
+          <a class="go alt" href="PROMETHEUS-Setup-2.0.0.exe" download data-i18n="s3a">⭳ Scarica ora</a>
+        </div>
+      </div>
+      <p class="note reveal" data-i18n="note"><b>Nota su Windows SmartScreen:</b> al primo avvio Windows potrebbe mostrare "PC protetto da Windows" perché l'editore non è verificato. Clicca <b>Ulteriori informazioni → Esegui comunque</b>. L'installer è quello ufficiale se l'hash SHA-256 corrisponde a quello pubblicato qui sopra.</p>
+    </div>
+  </section>
+
+  <!-- TERMINALE -->
+  <section>
+    <div class="wrap split">
+      <div class="sec-head reveal" style="margin-bottom:0">
+        <div class="kicker" data-i18n="tKicker">Come lavora</div>
+        <h2 data-i18n="tH2">Tu chiedi. Lui fa davvero.</h2>
+        <p data-i18n="tLead">Non ti mostra solo il codice: crea i file, li modifica con diff verificabili, esegue i test e ti riassume cosa ha toccato. E se il risultato non ti piace, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.</p>
+      </div>
+      <div class="term cut reveal" aria-hidden="true">
+        <div class="term-bar"><i></i><i></i><i></i><em>PROMETHEUS</em></div>
+        <div class="term-body">
+          <span class="tl"><span class="p">›</span> <span class="c" data-i18n="tl1">crea una landing page per il mio progetto</span></span>
+          <span class="tl"><span class="dm">✏ write_file</span> <span class="c">index.html</span> <span class="okk">✓ 4,2 KB</span></span>
+          <span class="tl"><span class="dm">🔧 edit_file</span> <span class="c">style.css</span> <span class="okk" data-i18n="tl3">✓ 2 sostituzioni</span></span>
+          <span class="tl"><span class="dm">💻 run_command</span> <span class="c">npm test</span> <span class="okk">✓ 32 pass</span></span>
+          <span class="tl"><span class="dm" data-i18n="tl5">● nemotron-3-ultra · primo token 1,4s</span></span>
+          <span class="tl caret" data-i18n="tl6"><span class="okk">Fatto.</span> <span class="c">Ho creato la pagina e verificato i test.</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANNER FINALE -->
+  <section style="padding-top: 0;">
+    <div class="wrap">
+      <div class="dl-banner cut reveal">
+        <div>
+          <h2 data-i18n="bH2">Pronto in due minuti.</h2>
+          <div class="req">
+            <span data-i18n="r1">Windows 10/11 · 64-bit</span>
+            <span data-i18n="r2">~200 MB su disco</span>
+            <span data-i18n="r3">installazione per-utente, senza admin</span>
+            <span data-i18n="r4">nessuna chiave inclusa</span>
+          </div>
+        </div>
+        <a class="btn-dl" href="PROMETHEUS-Setup-2.0.0.exe" download>
+          <span data-i18n="dlBtn2">⭳ Scarica l'installer</span>
+          <small data-i18n="bMeta">Setup 2.0.0 · 78,6 MB · gratuito</small>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 100 87" aria-hidden="true" style="width:18px;height:16px"><g><polygon points="50,0 37.5,21.65 62.5,21.65" fill="#e8420e"/><polygon points="66,3 78,3 72,13" fill="#ff8a3d"/><polygon points="37.5,21.65 25,43.3 50,43.3" fill="#f04f12"/><polygon points="37.5,21.65 62.5,21.65 50,43.3" fill="#ff6d1f"/><polygon points="62.5,21.65 50,43.3 75,43.3" fill="#d1330f"/><polygon points="25,43.3 12.5,64.95 37.5,64.95" fill="#c62d12"/><polygon points="25,43.3 50,43.3 37.5,64.95" fill="#ff8a3d"/><polygon points="50,43.3 37.5,64.95 62.5,64.95" fill="#ffb648"/><polygon points="50,43.3 75,43.3 62.5,64.95" fill="#ff6d1f"/><polygon points="75,43.3 62.5,64.95 87.5,64.95" fill="#e8420e"/><polygon points="37.5,64.95 25,86.6 50,86.6" fill="#ff9333"/><polygon points="37.5,64.95 62.5,64.95 50,86.6" fill="#ffd166"/><polygon points="62.5,64.95 50,86.6 75,86.6" fill="#ff7a26"/></g></svg>
+        PROMETHEUS <small>2.0</small>
+      </a>
+      <p data-i18n="foot1">Un progetto di <b>Wunder Software</b>. I modelli sono serviti tramite la piattaforma NVIDIA NIM (<a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>) con la chiave API personale di ciascun utente.</p>
+    </div>
+    <p style="max-width: 30em" data-i18n="foot2">Progetto community indipendente: non affiliato a, né sponsorizzato o approvato da NVIDIA Corporation. NVIDIA è un marchio di NVIDIA Corporation, qui citato solo per indicare la piattaforma dei modelli.</p>
+  </div>
+</footer>
+
+<script>
+// ---------- i18n ----------
+// Dizionari: 'it' è la lingua sorgente (il markup contiene già i testi IT).
+// I valori possono contenere HTML statico fidato (scritto qui, mai da input).
+const I18N = {
+  it: {
+    title: "PROMETHEUS — il tuo agente di coding, sul tuo PC",
+    metaDesc: "Agente di coding desktop gratuito per Windows, alimentato dai modelli NVIDIA NIM con fallback automatico su 11 modelli. Scarica l'installer e genera la tua chiave API gratuita su build.nvidia.com.",
+    hTag: "v2.0.0 · <b>Windows x64</b> · gratuito",
+    kicker: "Agente di coding desktop",
+    h1: 'Il tuo agente di coding.<br><span class="g">Sul tuo PC.</span>',
+    lead: "Scrive, legge, modifica ed esegue codice sulla tua macchina — come i grandi assistenti AI, ma <b>gratis</b>: alimentato dai modelli <b>NVIDIA NIM</b> con fallback automatico su una catena di 11 modelli. Se uno non risponde, si passa al successivo. Tu non te ne accorgi nemmeno.",
+    dlBtn: "⭳ Scarica l'installer",
+    ghost: "Prima ti serve una chiave →",
+    copy: "copia", copied: "copiato ✓",
+    tickerLabel: "La catena di fallback — 11 modelli, zero interruzioni",
+    fKicker: "Cosa sa fare",
+    fH2: "Un collega instancabile, dentro una finestra.",
+    fLead: "Gli chiedi qualcosa in italiano (o in altre 5 lingue) e lui usa i suoi strumenti: legge i file, li modifica, esegue comandi PowerShell, verifica il risultato. Tutto sul tuo computer, dentro la cartella di lavoro che scegli tu.",
+    f1t: "Fallback automatico",
+    f1p: "Ogni modello viene provato con ogni chiave API; se fallisce, la catena passa al successivo e il modello che risponde diventa quello preferito. I dettagli restano nascosti — la chat rimane pulita.",
+    f2t: "Modalità Factory",
+    f2p: "Una pipeline multi-agente deterministica: <code>Architetto → Sviluppatore → Reviewer → Fixer</code>. Per compiti strutturati, documenti e persino file Excel, Word e PowerPoint generati davvero.",
+    f3t: "Checkpoint &amp; /revert",
+    f3p: "Prima di ogni modifica, una copia di sicurezza. Il comando <code>/revert</code> annulla l'ultima modifica — ripetibile, anche dopo un riavvio. Sbagliare non costa niente.",
+    f4t: "Confini di sicurezza",
+    f4p: "Fuori dalla cartella di lavoro non si scrive senza il tuo permesso esplicito — anche in modalità automatica. Il codice in chat è evidenziato e ogni modifica mostra un diff colorato.",
+    f5t: "Contesto che respira",
+    f5p: "Barra del contesto fino a 500k token e auto-compattazione intelligente che riassume il passato ma conserva gli ultimi messaggi parola per parola.",
+    f6t: "Locale e privato",
+    f6p: "Le sessioni, la configurazione e le chiavi restano sul tuo disco. Il server ascolta solo su <code>127.0.0.1</code>. Nessun account, nessuna telemetria, nessun abbonamento.",
+    kKicker: "Prima di iniziare",
+    kH2: 'Ti serve una chiave API NVIDIA. <span class="g">È gratuita.</span>',
+    kLead: 'L\'app usa i modelli ospitati su <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> (NVIDIA NIM). L\'installer <b>non contiene nessuna chiave</b>: ognuno usa la propria. Bastano tre passi e cinque minuti.',
+    s1t: "Crea l'account",
+    s1p: "Vai su <b>build.nvidia.com</b> e registrati gratuitamente — basta un indirizzo email, nessuna carta di credito.",
+    s2t: "Genera la chiave API",
+    s2p: "Dalle impostazioni del tuo account apri <b>API Keys</b> e clicca <b>Generate API Key</b>. Copia la chiave appena creata:",
+    s2a: "Genera la chiave ↗",
+    s3t: "Installa e incolla",
+    s3p: "Scarica l'installer, avvialo e apri l'app: al primo avvio ti chiede la chiave — cliccala nel banner giallo o in <b>⚙ Impostazioni</b>, incolla e salva. Fatto.",
+    s3a: "⭳ Scarica ora",
+    note: '<b>Nota su Windows SmartScreen:</b> al primo avvio Windows potrebbe mostrare "PC protetto da Windows" perché l\'editore non è verificato. Clicca <b>Ulteriori informazioni → Esegui comunque</b>. L\'installer è quello ufficiale se l\'hash SHA-256 corrisponde a quello pubblicato qui sopra.',
+    tKicker: "Come lavora",
+    tH2: "Tu chiedi. Lui fa davvero.",
+    tLead: 'Non ti mostra solo il codice: crea i file, li modifica con diff verificabili, esegue i test e ti riassume cosa ha toccato. E se il risultato non ti piace, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
+    tl1: "crea una landing page per il mio progetto",
+    tl3: "✓ 2 sostituzioni",
+    tl5: "● nemotron-3-ultra · primo token 1,4s",
+    tl6: '<span class="okk">Fatto.</span> <span class="c">Ho creato la pagina e verificato i test.</span>',
+    bH2: "Pronto in due minuti.",
+    r1: "Windows 10/11 · 64-bit",
+    r2: "~200 MB su disco",
+    r3: "installazione per-utente, senza admin",
+    r4: "nessuna chiave inclusa",
+    dlBtn2: "⭳ Scarica l'installer",
+    bMeta: "Setup 2.0.0 · 78,6 MB · gratuito",
+    foot1: 'Un progetto di <b>Wunder Software</b>. I modelli sono serviti tramite la piattaforma NVIDIA NIM (<a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>) con la chiave API personale di ciascun utente.',
+    foot2: "Progetto community indipendente: non affiliato a, né sponsorizzato o approvato da NVIDIA Corporation. NVIDIA è un marchio di NVIDIA Corporation, qui citato solo per indicare la piattaforma dei modelli."
+  },
+  en: {
+    title: "PROMETHEUS — your coding agent, on your PC",
+    metaDesc: "Free desktop coding agent for Windows, powered by NVIDIA NIM models with automatic fallback across 11 models. Download the installer and generate your free API key on build.nvidia.com.",
+    hTag: "v2.0.0 · <b>Windows x64</b> · free",
+    kicker: "Desktop coding agent",
+    h1: 'Your coding agent.<br><span class="g">On your PC.</span>',
+    lead: "It writes, reads, edits and runs code on your machine — like the big AI assistants, but <b>free</b>: powered by <b>NVIDIA NIM</b> models with automatic fallback across a chain of 11 models. If one doesn't answer, the next one steps in. You won't even notice.",
+    dlBtn: "⭳ Download the installer",
+    ghost: "You'll need a key first →",
+    copy: "copy", copied: "copied ✓",
+    tickerLabel: "The fallback chain — 11 models, zero interruptions",
+    fKicker: "What it can do",
+    fH2: "A tireless teammate, inside one window.",
+    fLead: "Ask it something in English (or 5 other languages) and it uses its tools: it reads files, edits them, runs PowerShell commands and verifies the result. All on your computer, inside the working folder you choose.",
+    f1t: "Automatic fallback",
+    f1p: "Every model is tried with every API key; if it fails, the chain moves to the next one, and the model that answers becomes the preferred one. The details stay hidden — your chat stays clean.",
+    f2t: "Factory mode",
+    f2p: "A deterministic multi-agent pipeline: <code>Architect → Developer → Reviewer → Fixer</code>. For structured tasks, documents, and even real Excel, Word and PowerPoint files.",
+    f3t: "Checkpoints &amp; /revert",
+    f3p: "Before every change, a safety copy. The <code>/revert</code> command undoes the last edit — repeatable, even after a restart. Mistakes cost nothing.",
+    f4t: "Safety boundaries",
+    f4p: "Nothing is written outside your working folder without your explicit permission — even in automatic mode. Code in chat is highlighted, and every edit shows a colored diff.",
+    f5t: "Context that breathes",
+    f5p: "A context bar up to 500k tokens and smart auto-compaction that summarizes the past while keeping your latest messages word for word.",
+    f6t: "Local and private",
+    f6p: "Sessions, settings and keys stay on your disk. The server listens on <code>127.0.0.1</code> only. No account, no telemetry, no subscription.",
+    kKicker: "Before you start",
+    kH2: 'You need an NVIDIA API key. <span class="g">It\'s free.</span>',
+    kLead: 'The app uses the models hosted on <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> (NVIDIA NIM). The installer <b>contains no key</b>: everyone uses their own. Three steps, five minutes.',
+    s1t: "Create your account",
+    s1p: "Go to <b>build.nvidia.com</b> and sign up for free — just an email address, no credit card.",
+    s2t: "Generate the API key",
+    s2p: "From your account settings open <b>API Keys</b> and click <b>Generate API Key</b>. Copy the freshly created key:",
+    s2a: "Generate the key ↗",
+    s3t: "Install and paste",
+    s3p: "Download the installer, run it and open the app: on first launch it asks for the key — click the yellow banner or <b>⚙ Settings</b>, paste and save. Done.",
+    s3a: "⭳ Download now",
+    note: '<b>About Windows SmartScreen:</b> on first run Windows may show "Windows protected your PC" because the publisher is not verified. Click <b>More info → Run anyway</b>. The installer is genuine if its SHA-256 hash matches the one published above.',
+    tKicker: "How it works",
+    tH2: "You ask. It actually does.",
+    tLead: 'It doesn\'t just show you code: it creates files, edits them with verifiable diffs, runs your tests and summarizes what it touched. And if you don\'t like the result, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
+    tl1: "build a landing page for my project",
+    tl3: "✓ 2 replacements",
+    tl5: "● nemotron-3-ultra · first token 1.4s",
+    tl6: '<span class="okk">Done.</span> <span class="c">I created the page and verified the tests.</span>',
+    bH2: "Ready in two minutes.",
+    r1: "Windows 10/11 · 64-bit",
+    r2: "~200 MB on disk",
+    r3: "per-user install, no admin",
+    r4: "no key included",
+    dlBtn2: "⭳ Download the installer",
+    bMeta: "Setup 2.0.0 · 78.6 MB · free",
+    foot1: 'A project by <b>Wunder Software</b>. Models are served through the NVIDIA NIM platform (<a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>) using each user\'s personal API key.',
+    foot2: "Independent community project: not affiliated with, sponsored or endorsed by NVIDIA Corporation. NVIDIA is a trademark of NVIDIA Corporation, referenced here only to indicate the model platform."
+  },
+  es: {
+    title: "PROMETHEUS — tu agente de programación, en tu PC",
+    metaDesc: "Agente de programación de escritorio gratuito para Windows, impulsado por los modelos NVIDIA NIM con fallback automático entre 11 modelos. Descarga el instalador y genera tu clave API gratuita en build.nvidia.com.",
+    hTag: "v2.0.0 · <b>Windows x64</b> · gratuito",
+    kicker: "Agente de programación de escritorio",
+    h1: 'Tu agente de programación.<br><span class="g">En tu PC.</span>',
+    lead: "Escribe, lee, modifica y ejecuta código en tu máquina — como los grandes asistentes de IA, pero <b>gratis</b>: impulsado por los modelos <b>NVIDIA NIM</b> con fallback automático sobre una cadena de 11 modelos. Si uno no responde, pasa al siguiente. Ni siquiera lo notas.",
+    dlBtn: "⭳ Descarga el instalador",
+    ghost: "Primero necesitas una clave →",
+    copy: "copiar", copied: "copiado ✓",
+    tickerLabel: "La cadena de fallback — 11 modelos, cero interrupciones",
+    fKicker: "Qué sabe hacer",
+    fH2: "Un compañero incansable, dentro de una ventana.",
+    fLead: "Le pides algo en español (o en otros 5 idiomas) y él usa sus herramientas: lee los archivos, los modifica, ejecuta comandos PowerShell y verifica el resultado. Todo en tu ordenador, dentro de la carpeta de trabajo que tú eliges.",
+    f1t: "Fallback automático",
+    f1p: "Cada modelo se prueba con cada clave API; si falla, la cadena pasa al siguiente y el modelo que responde se convierte en el preferido. Los detalles quedan ocultos — el chat se mantiene limpio.",
+    f2t: "Modo Factory",
+    f2p: "Una pipeline multiagente determinista: <code>Arquitecto → Desarrollador → Reviewer → Fixer</code>. Para tareas estructuradas, documentos e incluso archivos Excel, Word y PowerPoint generados de verdad.",
+    f3t: "Checkpoints &amp; /revert",
+    f3p: "Antes de cada cambio, una copia de seguridad. El comando <code>/revert</code> deshace la última modificación — repetible, incluso después de reiniciar. Equivocarse no cuesta nada.",
+    f4t: "Límites de seguridad",
+    f4p: "Fuera de la carpeta de trabajo no se escribe nada sin tu permiso explícito — incluso en modo automático. El código en el chat va resaltado y cada modificación muestra un diff con colores.",
+    f5t: "Contexto que respira",
+    f5p: "Barra de contexto de hasta 500k tokens y autocompactación inteligente que resume el pasado pero conserva tus últimos mensajes palabra por palabra.",
+    f6t: "Local y privado",
+    f6p: "Las sesiones, la configuración y las claves se quedan en tu disco. El servidor escucha solo en <code>127.0.0.1</code>. Sin cuenta, sin telemetría, sin suscripción.",
+    kKicker: "Antes de empezar",
+    kH2: 'Necesitas una clave API de NVIDIA. <span class="g">Es gratuita.</span>',
+    kLead: 'La app usa los modelos alojados en <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> (NVIDIA NIM). El instalador <b>no contiene ninguna clave</b>: cada uno usa la suya. Tres pasos y cinco minutos bastan.',
+    s1t: "Crea tu cuenta",
+    s1p: "Ve a <b>build.nvidia.com</b> y regístrate gratis — solo hace falta un correo electrónico, sin tarjeta de crédito.",
+    s2t: "Genera la clave API",
+    s2p: "Desde los ajustes de tu cuenta abre <b>API Keys</b> y haz clic en <b>Generate API Key</b>. Copia la clave recién creada:",
+    s2a: "Genera la clave ↗",
+    s3t: "Instala y pega",
+    s3p: "Descarga el instalador, ejecútalo y abre la app: en el primer arranque te pide la clave — haz clic en el banner amarillo o en <b>⚙ Ajustes</b>, pega y guarda. Listo.",
+    s3a: "⭳ Descarga ahora",
+    note: '<b>Nota sobre Windows SmartScreen:</b> en el primer arranque Windows puede mostrar "Windows protegió tu PC" porque el editor no está verificado. Haz clic en <b>Más información → Ejecutar de todas formas</b>. El instalador es el oficial si su hash SHA-256 coincide con el publicado aquí arriba.',
+    tKicker: "Cómo trabaja",
+    tH2: "Tú pides. Él lo hace de verdad.",
+    tLead: 'No te muestra solo el código: crea los archivos, los modifica con diffs verificables, ejecuta los tests y te resume qué ha tocado. Y si el resultado no te convence, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
+    tl1: "crea una landing page para mi proyecto",
+    tl3: "✓ 2 sustituciones",
+    tl5: "● nemotron-3-ultra · primer token 1,4s",
+    tl6: '<span class="okk">Listo.</span> <span class="c">He creado la página y verificado los tests.</span>',
+    bH2: "Listo en dos minutos.",
+    r1: "Windows 10/11 · 64 bits",
+    r2: "~200 MB en disco",
+    r3: "instalación por usuario, sin admin",
+    r4: "ninguna clave incluida",
+    dlBtn2: "⭳ Descarga el instalador",
+    bMeta: "Setup 2.0.0 · 78,6 MB · gratuito",
+    foot1: 'Un proyecto de <b>Wunder Software</b>. Los modelos se sirven a través de la plataforma NVIDIA NIM (<a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>) con la clave API personal de cada usuario.',
+    foot2: "Proyecto comunitario independiente: no afiliado a, ni patrocinado o aprobado por NVIDIA Corporation. NVIDIA es una marca de NVIDIA Corporation, citada aquí solo para indicar la plataforma de los modelos."
+  },
+  pt: {
+    title: "PROMETHEUS — seu agente de programação, no seu PC",
+    metaDesc: "Agente de programação desktop gratuito para Windows, movido pelos modelos NVIDIA NIM com fallback automático entre 11 modelos. Baixe o instalador e gere sua chave API gratuita em build.nvidia.com.",
+    hTag: "v2.0.0 · <b>Windows x64</b> · gratuito",
+    kicker: "Agente de programação desktop",
+    h1: 'Seu agente de programação.<br><span class="g">No seu PC.</span>',
+    lead: "Ele escreve, lê, modifica e executa código na sua máquina — como os grandes assistentes de IA, mas <b>de graça</b>: movido pelos modelos <b>NVIDIA NIM</b> com fallback automático em uma cadeia de 11 modelos. Se um não responde, o próximo assume. Você nem percebe.",
+    dlBtn: "⭳ Baixe o instalador",
+    ghost: "Antes você precisa de uma chave →",
+    copy: "copiar", copied: "copiado ✓",
+    tickerLabel: "A cadeia de fallback — 11 modelos, zero interrupções",
+    fKicker: "O que ele sabe fazer",
+    fH2: "Um colega incansável, dentro de uma janela.",
+    fLead: "Você pede algo em português (ou em outros 5 idiomas) e ele usa suas ferramentas: lê os arquivos, modifica, executa comandos PowerShell e verifica o resultado. Tudo no seu computador, dentro da pasta de trabalho que você escolher.",
+    f1t: "Fallback automático",
+    f1p: "Cada modelo é testado com cada chave API; se falhar, a cadeia passa para o próximo, e o modelo que responde vira o preferido. Os detalhes ficam escondidos — o chat continua limpo.",
+    f2t: "Modo Factory",
+    f2p: "Uma pipeline multiagente determinística: <code>Arquiteto → Desenvolvedor → Reviewer → Fixer</code>. Para tarefas estruturadas, documentos e até arquivos Excel, Word e PowerPoint gerados de verdade.",
+    f3t: "Checkpoints &amp; /revert",
+    f3p: "Antes de cada mudança, uma cópia de segurança. O comando <code>/revert</code> desfaz a última modificação — repetível, mesmo depois de reiniciar. Errar não custa nada.",
+    f4t: "Limites de segurança",
+    f4p: "Fora da pasta de trabalho, nada é escrito sem sua permissão explícita — mesmo no modo automático. O código no chat é destacado e cada modificação mostra um diff colorido.",
+    f5t: "Contexto que respira",
+    f5p: "Barra de contexto de até 500k tokens e autocompactação inteligente que resume o passado, mas conserva suas últimas mensagens palavra por palavra.",
+    f6t: "Local e privado",
+    f6p: "Sessões, configurações e chaves ficam no seu disco. O servidor escuta apenas em <code>127.0.0.1</code>. Sem conta, sem telemetria, sem assinatura.",
+    kKicker: "Antes de começar",
+    kH2: 'Você precisa de uma chave API da NVIDIA. <span class="g">É gratuita.</span>',
+    kLead: 'O app usa os modelos hospedados em <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> (NVIDIA NIM). O instalador <b>não contém nenhuma chave</b>: cada um usa a sua. Três passos e cinco minutos bastam.',
+    s1t: "Crie sua conta",
+    s1p: "Acesse <b>build.nvidia.com</b> e cadastre-se gratuitamente — basta um endereço de e-mail, sem cartão de crédito.",
+    s2t: "Gere a chave API",
+    s2p: "Nas configurações da sua conta, abra <b>API Keys</b> e clique em <b>Generate API Key</b>. Copie a chave recém-criada:",
+    s2a: "Gere a chave ↗",
+    s3t: "Instale e cole",
+    s3p: "Baixe o instalador, execute e abra o app: na primeira vez ele pede a chave — clique no banner amarelo ou em <b>⚙ Configurações</b>, cole e salve. Pronto.",
+    s3a: "⭳ Baixe agora",
+    note: '<b>Nota sobre o Windows SmartScreen:</b> na primeira execução o Windows pode mostrar "O Windows protegeu o computador" porque o editor não é verificado. Clique em <b>Mais informações → Executar assim mesmo</b>. O instalador é o oficial se o hash SHA-256 corresponder ao publicado aqui acima.',
+    tKicker: "Como ele trabalha",
+    tH2: "Você pede. Ele faz de verdade.",
+    tLead: 'Ele não mostra só o código: cria os arquivos, modifica com diffs verificáveis, executa os testes e resume o que tocou. E se você não gostar do resultado, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
+    tl1: "crie uma landing page para o meu projeto",
+    tl3: "✓ 2 substituições",
+    tl5: "● nemotron-3-ultra · primeiro token 1,4s",
+    tl6: '<span class="okk">Pronto.</span> <span class="c">Criei a página e verifiquei os testes.</span>',
+    bH2: "Pronto em dois minutos.",
+    r1: "Windows 10/11 · 64 bits",
+    r2: "~200 MB em disco",
+    r3: "instalação por usuário, sem admin",
+    r4: "nenhuma chave incluída",
+    dlBtn2: "⭳ Baixe o instalador",
+    bMeta: "Setup 2.0.0 · 78,6 MB · gratuito",
+    foot1: 'Um projeto da <b>Wunder Software</b>. Os modelos são servidos pela plataforma NVIDIA NIM (<a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>) com a chave API pessoal de cada usuário.',
+    foot2: "Projeto comunitário independente: não afiliado, patrocinado ou aprovado pela NVIDIA Corporation. NVIDIA é uma marca da NVIDIA Corporation, citada aqui apenas para indicar a plataforma dos modelos."
+  },
+  fr: {
+    title: "PROMETHEUS — votre agent de codage, sur votre PC",
+    metaDesc: "Agent de codage de bureau gratuit pour Windows, propulsé par les modèles NVIDIA NIM avec fallback automatique sur 11 modèles. Téléchargez l'installeur et générez votre clé API gratuite sur build.nvidia.com.",
+    hTag: "v2.0.0 · <b>Windows x64</b> · gratuit",
+    kicker: "Agent de codage de bureau",
+    h1: 'Votre agent de codage.<br><span class="g">Sur votre PC.</span>',
+    lead: "Il écrit, lit, modifie et exécute du code sur votre machine — comme les grands assistants IA, mais <b>gratuitement</b> : propulsé par les modèles <b>NVIDIA NIM</b> avec fallback automatique sur une chaîne de 11 modèles. Si l'un ne répond pas, le suivant prend le relais. Vous ne vous en apercevez même pas.",
+    dlBtn: "⭳ Télécharger l'installeur",
+    ghost: "Il vous faut d'abord une clé →",
+    copy: "copier", copied: "copié ✓",
+    tickerLabel: "La chaîne de fallback — 11 modèles, zéro interruption",
+    fKicker: "Ce qu'il sait faire",
+    fH2: "Un collègue infatigable, dans une seule fenêtre.",
+    fLead: "Vous lui demandez quelque chose en français (ou dans 5 autres langues) et il utilise ses outils : il lit les fichiers, les modifie, exécute des commandes PowerShell et vérifie le résultat. Le tout sur votre ordinateur, dans le dossier de travail que vous choisissez.",
+    f1t: "Fallback automatique",
+    f1p: "Chaque modèle est essayé avec chaque clé API ; en cas d'échec, la chaîne passe au suivant et le modèle qui répond devient le préféré. Les détails restent cachés — la conversation reste propre.",
+    f2t: "Mode Factory",
+    f2p: "Une pipeline multi-agents déterministe : <code>Architecte → Développeur → Reviewer → Fixer</code>. Pour les tâches structurées, les documents et même de vrais fichiers Excel, Word et PowerPoint.",
+    f3t: "Checkpoints &amp; /revert",
+    f3p: "Avant chaque modification, une copie de sauvegarde. La commande <code>/revert</code> annule la dernière modification — répétable, même après un redémarrage. Se tromper ne coûte rien.",
+    f4t: "Garde-fous de sécurité",
+    f4p: "Rien n'est écrit hors du dossier de travail sans votre permission explicite — même en mode automatique. Le code dans le chat est mis en évidence et chaque modification affiche un diff coloré.",
+    f5t: "Un contexte qui respire",
+    f5p: "Barre de contexte jusqu'à 500k tokens et auto-compactage intelligent qui résume le passé tout en conservant vos derniers messages mot pour mot.",
+    f6t: "Local et privé",
+    f6p: "Les sessions, la configuration et les clés restent sur votre disque. Le serveur n'écoute que sur <code>127.0.0.1</code>. Pas de compte, pas de télémétrie, pas d'abonnement.",
+    kKicker: "Avant de commencer",
+    kH2: 'Il vous faut une clé API NVIDIA. <span class="g">Elle est gratuite.</span>',
+    kLead: 'L\'application utilise les modèles hébergés sur <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> (NVIDIA NIM). L\'installeur <b>ne contient aucune clé</b> : chacun utilise la sienne. Trois étapes, cinq minutes.',
+    s1t: "Créez votre compte",
+    s1p: "Rendez-vous sur <b>build.nvidia.com</b> et inscrivez-vous gratuitement — une adresse e-mail suffit, pas de carte bancaire.",
+    s2t: "Générez la clé API",
+    s2p: "Depuis les paramètres de votre compte, ouvrez <b>API Keys</b> et cliquez sur <b>Generate API Key</b>. Copiez la clé fraîchement créée :",
+    s2a: "Générer la clé ↗",
+    s3t: "Installez et collez",
+    s3p: "Téléchargez l'installeur, lancez-le et ouvrez l'application : au premier démarrage, elle vous demande la clé — cliquez sur le bandeau jaune ou sur <b>⚙ Paramètres</b>, collez et enregistrez. C'est fait.",
+    s3a: "⭳ Télécharger maintenant",
+    note: '<b>À propos de Windows SmartScreen :</b> au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » car l\'éditeur n\'est pas vérifié. Cliquez sur <b>Informations complémentaires → Exécuter quand même</b>. L\'installeur est authentique si son hash SHA-256 correspond à celui publié ci-dessus.',
+    tKicker: "Comment il travaille",
+    tH2: "Vous demandez. Il le fait vraiment.",
+    tLead: 'Il ne se contente pas de montrer du code : il crée les fichiers, les modifie avec des diffs vérifiables, exécute les tests et résume ce qu\'il a touché. Et si le résultat ne vous plaît pas, <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
+    tl1: "crée une landing page pour mon projet",
+    tl3: "✓ 2 remplacements",
+    tl5: "● nemotron-3-ultra · premier token 1,4 s",
+    tl6: '<span class="okk">Terminé.</span> <span class="c">J\'ai créé la page et vérifié les tests.</span>',
+    bH2: "Prêt en deux minutes.",
+    r1: "Windows 10/11 · 64 bits",
+    r2: "~200 MB sur le disque",
+    r3: "installation par utilisateur, sans admin",
+    r4: "aucune clé incluse",
+    dlBtn2: "⭳ Télécharger l'installeur",
+    bMeta: "Setup 2.0.0 · 78,6 MB · gratuit",
+    foot1: 'Un projet de <b>Wunder Software</b>. Les modèles sont servis via la plateforme NVIDIA NIM (<a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>) avec la clé API personnelle de chaque utilisateur.',
+    foot2: "Projet communautaire indépendant : ni affilié à, ni sponsorisé ou approuvé par NVIDIA Corporation. NVIDIA est une marque de NVIDIA Corporation, citée ici uniquement pour désigner la plateforme des modèles."
+  },
+  de: {
+    title: "PROMETHEUS — dein Coding-Agent, auf deinem PC",
+    metaDesc: "Kostenloser Desktop-Coding-Agent für Windows, angetrieben von NVIDIA-NIM-Modellen mit automatischem Fallback über 11 Modelle. Lade den Installer herunter und generiere deinen kostenlosen API Key auf build.nvidia.com.",
+    hTag: "v2.0.0 · <b>Windows x64</b> · kostenlos",
+    kicker: "Desktop-Coding-Agent",
+    h1: 'Dein Coding-Agent.<br><span class="g">Auf deinem PC.</span>',
+    lead: "Er schreibt, liest, ändert und führt Code auf deinem Rechner aus — wie die großen KI-Assistenten, aber <b>kostenlos</b>: angetrieben von <b>NVIDIA NIM</b>-Modellen mit automatischem Fallback über eine Kette aus 11 Modellen. Antwortet einer nicht, übernimmt der nächste. Du merkst es nicht einmal.",
+    dlBtn: "⭳ Installer herunterladen",
+    ghost: "Du brauchst zuerst einen Key →",
+    copy: "kopieren", copied: "kopiert ✓",
+    tickerLabel: "Die Fallback-Kette — 11 Modelle, null Unterbrechungen",
+    fKicker: "Was er kann",
+    fH2: "Ein unermüdlicher Kollege, in einem Fenster.",
+    fLead: "Du fragst ihn etwas auf Deutsch (oder in 5 weiteren Sprachen) und er nutzt seine Werkzeuge: Er liest Dateien, ändert sie, führt PowerShell-Befehle aus und prüft das Ergebnis. Alles auf deinem Computer, im Arbeitsordner, den du auswählst.",
+    f1t: "Automatischer Fallback",
+    f1p: "Jedes Modell wird mit jedem API Key versucht; schlägt es fehl, geht die Kette zum nächsten über, und das Modell, das antwortet, wird zum bevorzugten. Die Details bleiben verborgen — dein Chat bleibt sauber.",
+    f2t: "Factory-Modus",
+    f2p: "Eine deterministische Multi-Agent-Pipeline: <code>Architekt → Entwickler → Reviewer → Fixer</code>. Für strukturierte Aufgaben, Dokumente und sogar echte Excel-, Word- und PowerPoint-Dateien.",
+    f3t: "Checkpoints &amp; /revert",
+    f3p: "Vor jeder Änderung eine Sicherheitskopie. Der Befehl <code>/revert</code> macht die letzte Änderung rückgängig — wiederholbar, sogar nach einem Neustart. Fehler kosten nichts.",
+    f4t: "Sicherheitsgrenzen",
+    f4p: "Außerhalb des Arbeitsordners wird ohne deine ausdrückliche Erlaubnis nichts geschrieben — auch im Automatikmodus. Code im Chat wird hervorgehoben, und jede Änderung zeigt ein farbiges Diff.",
+    f5t: "Kontext, der atmet",
+    f5p: "Eine Kontextleiste mit bis zu 500k Tokens und intelligente Auto-Kompaktierung, die die Vergangenheit zusammenfasst, deine letzten Nachrichten aber Wort für Wort behält.",
+    f6t: "Lokal und privat",
+    f6p: "Sitzungen, Einstellungen und Keys bleiben auf deiner Festplatte. Der Server lauscht nur auf <code>127.0.0.1</code>. Kein Konto, keine Telemetrie, kein Abo.",
+    kKicker: "Bevor du startest",
+    kH2: 'Du brauchst einen NVIDIA API Key. <span class="g">Er ist kostenlos.</span>',
+    kLead: 'Die App nutzt die auf <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> gehosteten Modelle (NVIDIA NIM). Der Installer <b>enthält keinen Key</b>: Jeder nutzt seinen eigenen. Drei Schritte, fünf Minuten.',
+    s1t: "Konto erstellen",
+    s1p: "Geh auf <b>build.nvidia.com</b> und registriere dich kostenlos — eine E-Mail-Adresse genügt, keine Kreditkarte.",
+    s2t: "API Key generieren",
+    s2p: "Öffne in deinen Kontoeinstellungen <b>API Keys</b> und klicke auf <b>Generate API Key</b>. Kopiere den frisch erstellten Key:",
+    s2a: "Key generieren ↗",
+    s3t: "Installieren und einfügen",
+    s3p: "Lade den Installer herunter, starte ihn und öffne die App: Beim ersten Start fragt sie nach dem Key — klicke auf das gelbe Banner oder auf <b>⚙ Einstellungen</b>, einfügen, speichern. Fertig.",
+    s3a: "⭳ Jetzt herunterladen",
+    note: '<b>Hinweis zu Windows SmartScreen:</b> Beim ersten Start kann Windows "Der Computer wurde durch Windows geschützt" anzeigen, weil der Herausgeber nicht verifiziert ist. Klicke auf <b>Weitere Informationen → Trotzdem ausführen</b>. Der Installer ist der offizielle, wenn sein SHA-256-Hash mit dem oben veröffentlichten übereinstimmt.',
+    tKicker: "Wie er arbeitet",
+    tH2: "Du fragst. Er macht es wirklich.",
+    tLead: 'Er zeigt dir nicht nur Code: Er erstellt Dateien, ändert sie mit nachvollziehbaren Diffs, führt die Tests aus und fasst zusammen, was er angefasst hat. Und wenn dir das Ergebnis nicht gefällt: <span style="font-family:var(--mono); color:var(--green)">/revert</span>.',
+    tl1: "erstelle eine Landingpage für mein Projekt",
+    tl3: "✓ 2 Ersetzungen",
+    tl5: "● nemotron-3-ultra · erstes Token 1,4s",
+    tl6: '<span class="okk">Fertig.</span> <span class="c">Ich habe die Seite erstellt und die Tests verifiziert.</span>',
+    bH2: "In zwei Minuten startklar.",
+    r1: "Windows 10/11 · 64-Bit",
+    r2: "~200 MB auf der Festplatte",
+    r3: "Installation pro Benutzer, ohne Admin",
+    r4: "kein Key enthalten",
+    dlBtn2: "⭳ Installer herunterladen",
+    bMeta: "Setup 2.0.0 · 78,6 MB · kostenlos",
+    foot1: 'Ein Projekt von <b>Wunder Software</b>. Die Modelle werden über die NVIDIA-NIM-Plattform (<a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>) mit dem persönlichen API Key jedes Nutzers bereitgestellt.',
+    foot2: "Unabhängiges Community-Projekt: weder mit NVIDIA Corporation verbunden noch von ihr gesponsert oder unterstützt. NVIDIA ist eine Marke der NVIDIA Corporation und wird hier nur genannt, um die Modellplattform zu bezeichnen."
+  },
+};
+
+const LANGS = ['en', 'it', 'es', 'pt', 'fr', 'de'];
+let lang = 'it';
+
+function applyLang(l) {
+  if (!I18N[l]) l = 'en';
+  lang = l;
+  const base = I18N.it, dict = I18N[l];
+  document.documentElement.lang = l;
+  document.title = dict.title || base.title;
+  document.querySelector('#pg-desc').setAttribute('content', dict.metaDesc || base.metaDesc);
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    const v = dict[k] !== undefined ? dict[k] : base[k];
+    if (v !== undefined) el.innerHTML = v; // contenuto statico fidato, definito in questo file
+  });
+  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+  try { localStorage.setItem('nvcc-lang', l); } catch { /* storage bloccato: pazienza */ }
+}
+
+document.querySelectorAll('.langs button').forEach(b =>
+  b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+let startLang = null;
+try { startLang = localStorage.getItem('nvcc-lang'); } catch { /* niente storage */ }
+if (!startLang || !LANGS.includes(startLang)) {
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  startLang = LANGS.includes(nav) ? nav : 'en';
+}
+applyLang(startLang);
+
+// ---------- Reveal on scroll ----------
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ---------- Copia SHA-256 ----------
+const shaBtn = document.getElementById('sha-copy');
+shaBtn.addEventListener('click', async () => {
+  const dict = I18N[lang] || I18N.it;
+  try {
+    await navigator.clipboard.writeText(document.getElementById('sha-val').textContent.trim());
+    shaBtn.textContent = dict.copied || I18N.it.copied;
+  } catch { shaBtn.textContent = '…'; }
+  setTimeout(() => { shaBtn.textContent = dict.copy || I18N.it.copy; }, 2000);
+});
+</script>
+</body>
+</html>
