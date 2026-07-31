@@ -55,6 +55,7 @@ REGOLE:
 const { newSessionId, saveSession, loadSession, listSessions, deleteSession } = require('./sessions');
 const { loadProjectMemory, memoryPrompt, cleanMemoryOutput, sliceForMemory, saveProjectMemory } = require('./memory');
 const { mcpStatus } = require('./mcp');
+const { killBackgroundProcs } = require('./tools');
 
 // Memoria di progetto: distilla solo quando si sono accumulati abbastanza
 // messaggi nuovi (una chiamata API a ogni turno sarebbe uno spreco).
@@ -160,6 +161,7 @@ function createServer() {
       agent.checkpoints = old.checkpoints;
       agent.memoryMsgCount = old.memoryMsgCount;
       agent.plan = old.plan || [];
+      agent.procs = old.procs || new Map(); // i processi background sopravvivono al cambio modalità
     };
 
     // persist usa un contesto catturato PRIMA dell'await del run: se nel
@@ -410,6 +412,7 @@ function createServer() {
           case 'new_session': {
             if (agent.running) agent.stop();
             flushPermissions();
+            killBackgroundProcs(agent.procs); // i processi appartengono alla sessione che li ha avviati
             sessionId = newSessionId();
             title = null;
             makeAgent();
@@ -419,7 +422,8 @@ function createServer() {
           case 'load_session': {
             if (agent.running) agent.stop();
             flushPermissions();
-            const s = await loadSession(msg.id);
+            const s = await loadSession(msg.id); // se fallisce, la sessione corrente resta viva coi suoi processi
+            killBackgroundProcs(agent.procs);    // i processi appartengono alla sessione che li ha avviati
             sessionId = s.id;
             title = s.title;
             mode = ['factory', 'chat'].includes(s.mode) ? s.mode : 'single';
@@ -547,6 +551,10 @@ function createServer() {
     ws.on('close', () => {
       if (agent && agent.running) agent.stop();
       flushPermissions();
+      // La Map dei processi vive nella closure di QUESTA connessione: senza
+      // kill qui, dopo un refresh diventerebbero orfani irraggiungibili
+      // (porta occupata e nessun background_stop possibile).
+      if (agent) killBackgroundProcs(agent.procs);
     });
   });
 

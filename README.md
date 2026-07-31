@@ -236,7 +236,22 @@ Si cambia con l'interruttore in alto a destra, in qualsiasi momento.
 
 `read_file`, `write_file`, `edit_file`, `list_dir`, `glob`, `grep`,
 `run_command` (PowerShell, timeout 120s con kill dell'intero albero di processi),
-`web_fetch`, `update_plan`.
+`web_fetch`, `update_plan`, `esplora`, `run_background` +
+`background_output` + `background_stop`.
+
+`run_background` avvia un **processo senza timeout** — dev server, watcher,
+build lunghe — e restituisce un id: l'agente ne legge l'output man mano con
+`background_output` (solo le righe nuove, buffer con tetto) e lo ferma con
+`background_stop` (kill dell'intero albero). I processi sopravvivono **fra un
+messaggio e l'altro** — avvii il server in un turno e lo testi nel successivo —
+e muoiono col cambio di sessione o la chiusura dell'app. In modalità 🛡
+Conferma l'avvio chiede il permesso come `run_command`.
+
+`esplora` è il **sotto-agente esploratore**: per le domande ampie ("dove viene
+gestito X?", "com'è organizzato Y?") l'agente delega l'indagine a un secondo
+agente in **sola lettura** che legge tutti i file che servono e riporta solo le
+conclusioni — il contesto della conversazione principale resta magro. In chat
+vedi le card dei tool dell'esploratore mentre lavora.
 
 `web_fetch` scarica una **pagina web** (solo http/https, timeout 30s, massimo
 2 MB) e la riduce a testo leggibile senza dipendenze: via script e style, i

@@ -5,19 +5,38 @@
 const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const { DATA_ROOT } = require('./config');
 const { callMcpTool, isMcpTool } = require('./mcp');
 
 // web_fetch è in lista perché la rete è un canale di uscita: un URL può
 // trasportare dati (query string). In modalità auto resta libero come gli altri.
-const NEEDS_APPROVAL = new Set(['write_file', 'edit_file', 'run_command', 'web_fetch']);
+const NEEDS_APPROVAL = new Set(['write_file', 'edit_file', 'run_command', 'run_background', 'web_fetch']);
 
 // I tool MCP sono codice esterno con capacità arbitrarie: in modalità 'ask'
 // chiedono il permesso come run_command (in auto restano liberi, come tutto).
 function needsApproval(name) {
   return NEEDS_APPROVAL.has(name) || isMcpTool(name);
 }
+
+// --- Processi in background (run_background / background_output / background_stop)
+// Per i dev server e i processi lunghi: run_command ha un timeout di 120s,
+// questi vivono finché non li fermi (o finché non muore l'app: v. registro).
+const MAX_BG_PROCS = 5;
+const MAX_BG_OUTPUT = 200_000;   // buffer per processo: oltre, si tiene la CODA
+const BG_FIRST_OUTPUT_MS = 1500; // attesa best-effort del primo output all'avvio
+const BG_READ_MAX = 29_000; // per lettura: margine sotto MAX_TOOL_OUTPUT (30k) del truncate globale
+const MAX_BG_DEAD = 10;          // voci terminate ritenute al massimo (post-mortem)
+
+// Registro globale dei figli vivi: all'uscita del processo si uccidono in modo
+// SINCRONO (uno spawn asincrono dentro 'exit' non partirebbe mai — v. mcp.js).
+const BG_REGISTRY = new Set();
+process.on('exit', () => {
+  for (const child of BG_REGISTRY) {
+    try { spawnSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true }); }
+    catch { /* già morto */ }
+  }
+});
 
 // Checkpoint per /revert: copia del file com'era prima di ogni write/edit.
 const CHECKPOINT_DIR = path.join(DATA_ROOT, 'sessions', 'checkpoints');
@@ -61,7 +80,7 @@ function isPrivateHost(hostname) {
 // workspace": permesso sempre richiesto, anche in auto.
 function touchesOutsideWorkspace(name, args, workspace) {
   if (name === 'write_file' || name === 'edit_file') return !isInsideWorkspace((args && args.path) || '', workspace);
-  if (name === 'run_command') return !isInsideWorkspace((args && args.cwd) || '', workspace);
+  if (name === 'run_command' || name === 'run_background') return !isInsideWorkspace((args && args.cwd) || '', workspace);
   if (name === 'web_fetch') {
     try { return isPrivateHost(new URL(String((args && args.url) || '')).hostname); }
     catch { return false; } // URL malformato: sarà il tool stesso a rifiutarlo
@@ -317,6 +336,64 @@ const TOOL_DEFS = [
   {
     type: 'function',
     function: {
+      name: 'run_background',
+      description: 'Avvia un comando PowerShell in BACKGROUND, senza timeout: per dev server, watcher e processi lunghi. Restituisce un id; leggi l\'output con background_output e ferma con background_stop. Per i comandi normali usa run_command.',
+      parameters: {
+        type: 'object',
+        properties: {
+          command: { type: 'string', description: 'Comando PowerShell da avviare' },
+          cwd: { type: 'string', description: 'Directory di lavoro (default: workspace)' }
+        },
+        required: ['command']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'background_output',
+      description: 'Legge l\'output NUOVO (dall\'ultima lettura) di un processo avviato con run_background, con lo stato del processo.',
+      parameters: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Id del processo (es. "bg1")' },
+          wait_ms: { type: 'integer', description: 'Attendi fino a N ms che arrivi output nuovo (max 10000, opzionale)' }
+        },
+        required: ['id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'background_stop',
+      description: 'Ferma un processo avviato con run_background (uccide l\'intero albero di processi).',
+      parameters: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Id del processo (es. "bg1")' }
+        },
+        required: ['id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'esplora',
+      description: 'Delega una ricerca in SOLA LETTURA a un sotto-agente esploratore: indaga file, struttura o una domanda sul codice e riporta solo le conclusioni (fatti, percorsi file:riga), senza riempire il tuo contesto. Usalo per domande ampie tipo "dove viene gestito X?" o "com\'è organizzato Y?".',
+      parameters: {
+        type: 'object',
+        properties: {
+          domanda: { type: 'string', description: 'Cosa deve scoprire l\'esploratore, in modo specifico e autosufficiente' }
+        },
+        required: ['domanda']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
       name: 'update_plan',
       description: 'Mantiene il piano di lavoro visibile all\'utente. Per compiti articolati chiamalo all\'inizio con la lista dei passi, poi a ogni avanzamento passando la LISTA COMPLETA aggiornata. Tieni al più un passo in_progress.',
       parameters: {
@@ -362,6 +439,10 @@ async function executeTool(name, args, ctx) {
     case 'run_command': return toolRunCommand(args, ctx);
     case 'web_fetch': return toolWebFetch(args, ctx);
     case 'update_plan': return toolUpdatePlan(args, ctx);
+    case 'run_background': return toolRunBackground(args, ctx);
+    case 'background_output': return toolBackgroundOutput(args, ctx);
+    case 'background_stop': return toolBackgroundStop(args, ctx);
+    // 'esplora' non passa di qui: lo gestisce agent.js (serve la classe Agent)
     default:
       if (isMcpTool(name)) return callMcpTool(name, args, ctx && ctx.signal);
       return `ERRORE: tool sconosciuto "${name}"`;
@@ -793,8 +874,135 @@ function toolUpdatePlan({ steps }, ctx) {
   return `Piano aggiornato: ${done}/${clean.length} passi completati${current ? `, in corso: ${current.text}` : ''}.`;
 }
 
+// --- Processi in background --------------------------------------------------
+// Lo stato vive in ctx.procs (Map fornita dall'agente, condivisa con la
+// Factory e copiata da swapAgent): i processi sopravvivono FRA i run — avvii
+// il server in un turno e lo interroghi nel successivo.
+
+function bgAppend(p, chunk) {
+  p.output += String(chunk); // gli stream hanno setEncoding: arrivano stringhe già decodificate
+  if (p.output.length > MAX_BG_OUTPUT) {
+    // si tiene la coda: di un server interessano le righe recenti
+    const cut = p.output.length - MAX_BG_OUTPUT;
+    p.output = p.output.slice(cut);
+    p.readOffset = Math.max(0, p.readOffset - cut);
+    p.trimmed = true;
+  }
+}
+
+function toolRunBackground({ command, cwd }, ctx) {
+  if (!ctx.procs) return 'ERRORE: processi in background non disponibili per questo agente.';
+  const vivi = [...ctx.procs.values()].filter(p => !p.done).length;
+  if (vivi >= MAX_BG_PROCS) {
+    return `ERRORE: già ${MAX_BG_PROCS} processi in background attivi. Ferma quelli che non servono con background_stop.`;
+  }
+  const workDir = resolvePath(cwd, ctx.workspace);
+  let child;
+  try {
+    child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command], {
+      cwd: workDir,
+      windowsHide: true
+    });
+  } catch (err) {
+    return `ERRORE avvio comando: ${err.message}`;
+  }
+  // le voci morte non si accumulano: oltre MAX_BG_DEAD si scartano le più vecchie
+  const morte = [...ctx.procs.values()].filter(q => q.done);
+  for (let i = 0; morte.length - i > MAX_BG_DEAD; i++) ctx.procs.delete(morte[i].id);
+
+  ctx.procs._next = (ctx.procs._next || 0) + 1;
+  const id = 'bg' + ctx.procs._next;
+  const p = { id, child, command: String(command).slice(0, 300), output: '', readOffset: 0, done: false, exitCode: null, trimmed: false };
+  ctx.procs.set(id, p);
+  BG_REGISTRY.add(child);
+  // setEncoding usa lo StringDecoder di Node: un carattere multibyte spezzato
+  // fra due chunk NON diventa U+FFFD (l'italiano è pieno di accentate).
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  child.stdout.on('data', c => bgAppend(p, c));
+  child.stderr.on('data', c => bgAppend(p, c));
+  child.on('error', err => { p.done = true; p.exitCode = -1; p.output += `\n[ERRORE: ${err.message}]`; BG_REGISTRY.delete(child); });
+  child.on('close', code => { p.done = true; p.exitCode = code; BG_REGISTRY.delete(child); });
+
+  // Best-effort: un attimo di attesa per restituire subito le prime righe
+  // (o l'errore immediato di un comando sbagliato). Lo Stop dell'utente
+  // interrompe l'attesa (il processo resta comunque avviato).
+  return new Promise(resolve => {
+    const t0 = Date.now();
+    const poll = setInterval(() => {
+      if (p.output || p.done || Date.now() - t0 >= BG_FIRST_OUTPUT_MS || (ctx.signal && ctx.signal.aborted)) {
+        clearInterval(poll);
+        const head = p.output ? `\n--- primo output ---\n${p.output.slice(0, 2000)}` : '';
+        p.readOffset = Math.min(p.output.length, 2000);
+        if (p.done) resolve(`Il processo [${id}] è già terminato (exit ${p.exitCode}).${head}`);
+        else resolve(`Avviato in background [${id}]: ${p.command}\nLeggi l'output con background_output("${id}"), ferma con background_stop("${id}").${head}`);
+      }
+    }, 100);
+  });
+}
+
+function toolBackgroundOutput({ id, wait_ms }, ctx) {
+  const p = ctx.procs && ctx.procs.get(String(id || ''));
+  if (!p) {
+    const vivi = ctx.procs ? [...ctx.procs.values()].filter(q => !q.done).map(q => q.id) : [];
+    return `ERRORE: nessun processo in background con id "${id}". Attivi: ${vivi.join(', ') || 'nessuno'}.`;
+  }
+  const attesa = Math.max(0, Math.min(Number(wait_ms) || 0, 10_000));
+  const leggi = () => {
+    let nuovo = p.output.slice(p.readOffset);
+    p.readOffset = p.output.length;
+    let nota = p.trimmed ? ' — buffer pieno: mostrata solo la coda' : '';
+    // Si restituisce la CODA: di un dev server contano le righe recenti (lo
+    // stack trace sta in fondo, non in testa) — con margine sotto il tetto
+    // globale dei 30k, che taglierebbe di nuovo dalla testa.
+    if (nuovo.length > BG_READ_MAX) {
+      nota += ` — ${nuovo.length - BG_READ_MAX} caratteri più vecchi omessi`;
+      nuovo = nuovo.slice(-BG_READ_MAX);
+    }
+    const stato = p.done ? `terminato (exit ${p.exitCode})` : 'in esecuzione';
+    // post-mortem completo consegnato: la voce si libera da sola
+    if (p.done && p.readOffset >= p.output.length) ctx.procs.delete(p.id);
+    return `[${p.id} — ${stato}${nota}]\n` + (nuovo.trim() || '[nessun output nuovo]');
+  };
+  const abortito = () => ctx.signal && ctx.signal.aborted;
+  if (!attesa || p.output.length > p.readOffset || p.done || abortito()) return leggi();
+  return new Promise(resolve => {
+    const t0 = Date.now();
+    const poll = setInterval(() => {
+      if (p.output.length > p.readOffset || p.done || Date.now() - t0 >= attesa || abortito()) {
+        clearInterval(poll);
+        resolve(leggi());
+      }
+    }, 150);
+  });
+}
+
+function toolBackgroundStop({ id }, ctx) {
+  const p = ctx.procs && ctx.procs.get(String(id || ''));
+  if (!p) return `ERRORE: nessun processo in background con id "${id}".`;
+  if (!p.done && p.child) {
+    // taskkill /t: PowerShell + figli (il dev server vero è un nipote)
+    try { spawn('taskkill', ['/pid', String(p.child.pid), '/t', '/f'], { windowsHide: true }); } catch { /* già morto */ }
+  }
+  const resto = p.output.slice(p.readOffset).trim();
+  p.readOffset = p.output.length;
+  ctx.procs.delete(p.id);
+  return `Processo [${p.id}] fermato.` + (resto ? `\n--- ultimo output ---\n${truncate(resto, 3000)}` : '');
+}
+
+// Uccide tutti i processi background di una mappa (cambio/chiusura sessione).
+function killBackgroundProcs(procs) {
+  if (!procs) return;
+  for (const p of procs.values()) {
+    if (!p.done && p.child) {
+      try { spawn('taskkill', ['/pid', String(p.child.pid), '/t', '/f'], { windowsHide: true }); } catch { /* già morto */ }
+    }
+  }
+  procs.clear();
+}
+
 module.exports = {
   TOOL_DEFS, NEEDS_APPROVAL, needsApproval, executeTool, truncate,
   isInsideWorkspace, touchesOutsideWorkspace, CHECKPOINT_DIR,
-  htmlToText, decodeEntities, isPrivateHost
+  htmlToText, decodeEntities, isPrivateHost, killBackgroundProcs
 };

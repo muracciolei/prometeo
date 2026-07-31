@@ -210,7 +210,8 @@
   const TOOL_ICONS = {
     read_file: '📄', write_file: '✏️', edit_file: '🔧',
     list_dir: '📁', glob: '🔍', grep: '🔎', run_command: '💻',
-    web_fetch: '🌐', update_plan: '📋'
+    web_fetch: '🌐', update_plan: '📋',
+    run_background: '🖥️', background_output: '📜', background_stop: '⏹️', esplora: '🕵️'
   };
 
   function toolArgSummary(name, args) {
@@ -219,6 +220,8 @@
     if (args.pattern) return args.pattern;
     if (args.command) return args.command;
     if (args.url) return args.url;
+    if (args.domanda) return args.domanda;
+    if (args.id) return args.id;
     if (Array.isArray(args.steps)) return t('planSteps', args.steps.length);
     return JSON.stringify(args).slice(0, 120);
   }
@@ -330,7 +333,7 @@
     const card = el('div', 'perm-card');
     card.appendChild(el('div', 'perm-title', t('permRequest', req.name)));
     const detail = el('div', 'perm-detail');
-    if (req.name === 'run_command') detail.textContent = req.args.command || '';
+    if (req.name === 'run_command' || req.name === 'run_background') detail.textContent = req.args.command || '';
     else if (req.name === 'web_fetch') {
       // URL NORMALIZZATO, non la stringa grezza: newline/tab nell'argomento
       // permetterebbero di mostrare un host e contattarne un altro.

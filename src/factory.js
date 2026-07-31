@@ -144,6 +144,7 @@ class FactoryAgent {
     this.alwaysAllow = new Set();
     this.checkpoints = [];       // condivisa con i sotto-agenti: /revert copre tutta la pipeline
     this.plan = [];              // aggiornato dai ruoli via update_plan (v. runRole)
+    this.procs = new Map();      // processi in background, condivisi fra i ruoli
     this.permissionMode = config.permissionMode === 'ask' ? 'ask' : 'auto';
     this.workspace = config.workspace;
     this.preferredModel = null;
@@ -183,6 +184,7 @@ class FactoryAgent {
     sub.permissionMode = this.permissionMode;
     sub.alwaysAllow = this.alwaysAllow; // "consenti sempre" vale per tutta la pipeline
     sub.checkpoints = this.checkpoints; // stessa pila: /revert annulla anche le modifiche dei ruoli
+    sub.procs = this.procs;             // stessi processi background: il Reviewer vede il server del Developer
     sub.forcedModel = this.forcedModel;
     const pref = ROLE_PREFS[role];
     sub.preferredModel = (pref && this.config.models.includes(pref)) ? pref : this.preferredModel;
