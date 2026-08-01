@@ -1,6 +1,6 @@
 # 🔥 PROMETEO
 
-### [prometeo.muracciolei.workers.dev](https://prometeo.muracciolei.workers.dev/) · [Download for Windows](https://github.com/muracciolei/prometeo/releases/latest)
+### [prometeo-agent.com](https://www.prometeo-agent.com/) · [Download for Windows](https://github.com/muracciolei/prometeo/releases/latest)
 
 **PROMETEO** (internal technical name: PROMETHEUS) is your personal Claude
 Code: a desktop app (Electron) with a coding agent powered by a chain of AI
@@ -16,7 +16,7 @@ and technical names (`prometheus.config.json`, `PROMETHEUS.md`,
 ### **[Download PROMETEO for Windows →](https://github.com/muracciolei/prometeo/releases/latest)**
 
 There's also a landing page in six languages:
-**[prometeo.muracciolei.workers.dev](https://prometeo.muracciolei.workers.dev/)**
+**[www.prometeo-agent.com](https://www.prometeo-agent.com/)**
 
 Grab `PROMETEO-Setup-2.1.0.exe` from the latest release, double-click it, done.
 It installs for the current user, adds desktop and Start-menu shortcuts, and
